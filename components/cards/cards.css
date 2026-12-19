@@ -1,0 +1,47 @@
+/* Reusable card-game kit: felt table, shoe, playing cards, hands and chips. */
+
+/* table */
+.ctable{--c0:28px;--cw:clamp(44px,min(9.5vw,13dvh),112px);--from-x:min(38vw,460px);--from-y:-30dvh;flex:1;min-height:0;display:flex}
+.ctable>.in{position:relative;flex:1;min-height:0;height:auto;overflow:hidden;background:radial-gradient(120% 90% at 50% 38%,#14271A 0%,#0F1D12 45%,#0A130C 100%)}
+.ctable>.in::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:3px 3px}
+.ctable-arcs{position:absolute;left:50%;top:50%;width:min(100%,900px);height:auto;translate:-50% -58%;pointer-events:none}
+.ctable-arcs text{font:italic 700 24px var(--f);fill:#22392A}
+
+/* shoe */
+.cshoe{display:flex;align-items:center;gap:12px;color:var(--tx2);font-size:13px;text-align:right}
+.cshoe-deck{position:relative;display:block;width:calc(var(--cw)*.46);aspect-ratio:5/7}
+.cshoe-deck img{position:absolute;inset:0;width:100%;height:100%;border-radius:4%;box-shadow:0 2px 4px rgba(0,0,0,.5)}
+.cshoe-deck img:nth-child(1){translate:4px 4px}
+.cshoe-deck img:nth-child(2){translate:2px 2px}
+
+/* playing cards */
+.pcard{position:relative;flex:none;width:var(--cw);aspect-ratio:5/7;perspective:900px;rotate:var(--tilt,0deg)}
+.pcard-in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.7,.2,1)}
+.pcard.down .pcard-in{transform:rotateY(180deg)}
+.pcard-face,.pcard-back{position:absolute;inset:0;display:block;width:100%;height:100%;border-radius:5%/3.6%;backface-visibility:hidden;-webkit-backface-visibility:hidden;user-select:none;-webkit-user-drag:none;box-shadow:0 1px 1px rgba(0,0,0,.4),0 8px 16px -6px rgba(0,0,0,.7)}
+.pcard-back{transform:rotateY(180deg)}
+.pcard.deal{animation:pcard-deal .5s var(--d,0s) both cubic-bezier(.2,.8,.25,1)}
+@keyframes pcard-deal{0%{translate:var(--from-x) var(--from-y);rotate:calc(var(--tilt,0deg) + 24deg);opacity:0}12%{opacity:1}}
+.pcard-back-static{display:block;width:100%;height:100%}
+
+/* hands */
+.chand{display:flex;align-items:flex-start;min-height:calc(var(--cw)*1.4)}
+.chand>*+*{margin-left:calc(var(--cw)*-.6)}
+.cslot{flex:none;width:var(--cw);aspect-ratio:5/7;border:1.5px dashed rgba(197,249,70,.18);border-radius:5%/3.6%}
+
+/* chips */
+.chip{--b:#E6EBE3;--e:#0B0E0B;--t:#0B0E0B;--rim:#8a9187;--sz:60px;position:relative;display:block;flex:none;width:var(--sz);aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(var(--e) 0 12deg,var(--b) 12deg 45deg);color:var(--t);font:italic 700 calc(var(--sz)*.28)/1 var(--f);box-shadow:0 3px 0 var(--rim),0 6px 10px rgba(0,0,0,.55)}
+.chip::before{content:"";position:absolute;inset:14%;border-radius:50%;background:var(--b);border:1.5px dashed var(--t);box-shadow:inset 0 0 0 3px var(--b),inset 0 0 0 4px rgba(0,0,0,.18)}
+.chip::after{content:attr(data-v);position:absolute;inset:0;display:grid;place-items:center}
+.c10{--b:#E6EBE3;--e:#0B0E0B;--t:#0B0E0B;--rim:#8a9187}
+.c50{--b:#3F6420;--e:#F2F5EF;--t:#F2F5EF;--rim:#223610}
+.c100{--b:#C5F946;--e:#0B0E0B;--t:#0B0E0B;--rim:#6f9420}
+.c500{--b:#0B0E0B;--e:#C5F946;--t:#C5F946;--rim:#3c4d1c}
+button.chip{padding:0;border:0;transition:translate .15s,box-shadow .15s}
+button.chip:hover:not(:disabled){translate:0 -5px;box-shadow:0 8px 0 var(--rim),0 12px 16px rgba(0,0,0,.5)}
+button.chip:active:not(:disabled){translate:0 1px;box-shadow:0 1px 0 var(--rim),0 3px 6px rgba(0,0,0,.5)}
+button.chip:disabled{opacity:.35;cursor:not-allowed}
+.cstack{position:relative;display:block;width:40px;height:calc(40px + var(--n,1)*4px - 4px)}
+.cstack .chip{--sz:40px;position:absolute;left:0;bottom:calc(var(--i)*4px);box-shadow:0 2px 0 var(--rim),0 3px 4px rgba(0,0,0,.45)}
+
+@media(prefers-reduced-motion:reduce){.pcard.deal{animation:none}.pcard-in{transition:none}}
