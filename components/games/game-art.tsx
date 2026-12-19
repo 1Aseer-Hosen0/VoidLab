@@ -41,6 +41,16 @@ const artwork: Record<GameArtKind, () => ReactNode> = {
   ),
   sudoku: () => cells(9, 9, 6.2, (i, j) => ((i * 7 + j * 3) % 11 == 0 ? 3 : (i + j) % 4 == 0 ? 2 : 1)),
   sweeper: () => cells(7, 5, 9, (i, j) => (i == 3 && j == 2 ? 3 : (i * 3 + j * 5) % 7 < 2 ? 2 : 1)),
+  number: () => (
+    <>
+      <rect x="20" y="20" width="18" height="26" className="k3" />
+      <rect x="42" y="20" width="18" height="26" className="k2" />
+      <rect x="64" y="20" width="18" height="26" className="k2" />
+      <rect x="86" y="20" width="14" height="26" className="k1" />
+      <rect x="20" y="54" width="80" height="5" className="k1" />
+      <rect x="20" y="54" width="46" height="5" className="k3" />
+    </>
+  ),
   merge: () => cells(4, 4, 14, (i, j) => ((i * 5 + j * 3) % 7 == 0 ? 3 : (i + j) % 3 == 0 ? 2 : 1)),
   lights: () => cells(5, 5, 10, (i, j) => ((i + j) % 2 ? 1 : i == 2 && j == 2 ? 3 : 2), true),
   chess: () => cells(8, 4, 9, (i, j) => (i == 5 && j == 1 ? 3 : (i + j) % 2 ? 2 : 1)),

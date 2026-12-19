@@ -7,6 +7,7 @@ export const games: GameDefinition[] = [
   { slug: 'sweeper', name: 'Sweeper', genre: 'Logic', desc: 'Clear the field using number clues. One wrong tap ends the run.', mins: 5, ai: false, art: 'sweeper' },
   { slug: 'verbal-memory', name: 'Verbal Memory', genre: 'Word', desc: 'Seen it, or is it new? Three wrong calls end the run.', mins: 3, ai: false, art: 'verbal' },
   { slug: '2048', name: '2048', genre: 'Puzzle', desc: 'Slide matching tiles together and reach 2048. Undo is always on.', mins: 8, ai: false, art: 'merge' },
+  { slug: 'number-memory', name: 'Number Memory', genre: 'Logic', desc: 'Hold the digits, then type them back. One mistake ends the run.', mins: 3, ai: false, art: 'number' },
   { slug: 'lights', name: 'Lights Out', genre: 'Puzzle', desc: 'Switch every light off. Each tap flips its neighbours too.', mins: 5, ai: false, art: 'lights' },
   { slug: 'chess', name: 'Chess', genre: 'Strategy', desc: 'Play the CPU at your level, from beginner to club strength.', mins: 30, ai: true, art: 'chess' },
   { slug: 'drop', name: 'Drop Four', genre: 'Strategy', desc: 'Line up four discs before the CPU does.', mins: 5, ai: true, art: 'drop' },

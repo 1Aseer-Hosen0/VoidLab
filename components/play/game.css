@@ -115,3 +115,26 @@
 .vm .how{color:var(--tx2);font-size:14px}
 @media(max-width:600px){.gp .top{padding:0 16px}.vm .vstats{grid-template-columns:repeat(2,1fr)}.vm .box .in{padding:8px 12px}.vm .box b{font-size:24px}}
 @media(prefers-reduced-motion:reduce){.gp *,.gp ::before,.gp ::after{animation:none!important;transition:none!important}}
+
+/* Number memory: reuses the .vm layout */
+.nm .hud{grid-template-columns:repeat(2,1fr)}
+.nm .vcard>.in{container-type:inline-size;min-height:clamp(300px,46dvh,420px)}
+.nm .vcard>.in>div{display:grid;justify-items:center;gap:16px;width:100%}
+.nm .vcard .intro{margin:0 auto}
+.nm .num{color:var(--tx)!important;font:italic 700 min(96px,calc(84cqw/(var(--n,1)*.65)))/1 var(--f);font-variant-numeric:tabular-nums;letter-spacing:.04em;max-width:none!important}
+.nm .num.sm{font-size:min(48px,calc(84cqw/(var(--n,1)*.65)))}
+.nm .timer{width:min(100%,360px);height:6px;background:var(--s3)}
+.nm .timer i{display:block;height:100%;background:var(--acc);transform-origin:left}
+.nm .timer i.drain{animation:nm-drain var(--t) linear forwards}
+@keyframes nm-drain{to{transform:scaleX(0)}}
+.nm form{display:grid;justify-items:center;gap:16px;width:100%}
+.nm .nm-ans{width:min(100%,420px);height:64px;padding:0 16px;text-align:center;background:var(--s2);border:1px solid var(--line);outline:0;font:italic 700 32px var(--f);font-variant-numeric:tabular-nums;letter-spacing:.08em;transition:border-color .15s}
+.nm .nm-ans:focus{border-color:var(--acc)}
+.nm .good{color:var(--ok)}
+.nm .nm-dl{display:grid;gap:12px;width:100%}
+.nm .nm-dl dt{color:var(--tx2);font-size:13px}
+.nm .nm-dl dd{font:italic 700 clamp(24px,6vw,40px)/1.2 var(--f);font-variant-numeric:tabular-nums;letter-spacing:.08em;overflow-wrap:anywhere}
+.nm .d.bad{color:var(--bad);text-decoration:underline 3px;text-underline-offset:6px}
+.nm .d.extra{text-decoration:line-through 3px}
+/* the timer bar is information, so it keeps moving under reduced motion */
+@media(prefers-reduced-motion:reduce){.gp .nm .timer i.drain{animation:nm-drain var(--t) linear forwards!important}}

@@ -7,6 +7,7 @@ export type GameArt =
   | 'sudoku'
   | 'sweeper'
   | 'merge'
+  | 'number'
   | 'lights'
   | 'chess'
   | 'drop'
