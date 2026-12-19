@@ -31,6 +31,14 @@ function cells(cols: number, rows: number, size: number, pattern: Pattern, round
 const artwork: Record<GameArtKind, () => ReactNode> = {
   cipher: () => cells(5, 3, 15, (i, j) => (j ? (j == 1 ? (i == 0 ? 3 : i == 3 ? 2 : 1) : 1) : i == 1 || i == 3 ? 3 : 2)),
   scramble: () => cells(5, 2, 15, (i, j) => (i == 2 && !j ? 3 : (i + j) % 2 ? 2 : 1)),
+  verbal: () => (
+    <>
+      <rect x="28" y="10" width="64" height="30" className="k1" />
+      <rect x="40" y="22" width="40" height="6" className="k2" />
+      <rect x="28" y="46" width="30" height="16" className="k2" />
+      <rect x="62" y="46" width="30" height="16" className="k3" />
+    </>
+  ),
   sudoku: () => cells(9, 9, 6.2, (i, j) => ((i * 7 + j * 3) % 11 == 0 ? 3 : (i + j) % 4 == 0 ? 2 : 1)),
   sweeper: () => cells(7, 5, 9, (i, j) => (i == 3 && j == 2 ? 3 : (i * 3 + j * 5) % 7 < 2 ? 2 : 1)),
   merge: () => cells(4, 4, 14, (i, j) => ((i * 5 + j * 3) % 7 == 0 ? 3 : (i + j) % 3 == 0 ? 2 : 1)),

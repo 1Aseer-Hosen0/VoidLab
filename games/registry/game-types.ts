@@ -3,6 +3,7 @@ export type GameGenre = 'Word' | 'Logic' | 'Puzzle' | 'Strategy' | 'Card' | 'Arc
 export type GameArt =
   | 'cipher'
   | 'scramble'
+  | 'verbal'
   | 'sudoku'
   | 'sweeper'
   | 'merge'

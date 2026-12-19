@@ -1,6 +1,15 @@
+import type { ComponentType } from 'react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { games, gamesBySlug } from '@/games/registry/game-registry'
+import { MergeGame } from '@/components/play/merge-game'
+import { VerbalMemoryGame } from '@/components/play/verbal-memory-game'
+import '@/components/play/game.css'
+
+const playable: Record<string, ComponentType> = {
+  '2048': MergeGame,
+  'verbal-memory': VerbalMemoryGame,
+}
 
 export function generateStaticParams() {
   return games.map((g) => ({ slug: g.slug }))
@@ -16,6 +25,9 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const game = gamesBySlug[slug]
   if (!game) notFound()
+
+  const Game = playable[slug]
+  if (Game) return <Game />
 
   return (
     <main className="stub">

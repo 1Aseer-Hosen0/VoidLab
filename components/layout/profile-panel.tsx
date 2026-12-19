@@ -4,7 +4,7 @@ import { useEffect, useState, type Ref } from 'react'
 import { Icon } from '@/components/shared/icons'
 
 const personalBests = [
-  { name: 'Tile Merge', value: '8,192' },
+  { name: '2048', value: '8,192' },
   { name: 'Serpent', value: '214' },
   { name: 'Sudoku, hard', value: '4:12' },
   { name: 'Breaker', value: '12,450' },
