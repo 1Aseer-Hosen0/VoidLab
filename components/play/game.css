@@ -138,3 +138,70 @@
 .nm .d.extra{text-decoration:line-through 3px}
 /* the timer bar is information, so it keeps moving under reduced motion */
 @media(prefers-reduced-motion:reduce){.gp .nm .timer i.drain{animation:nm-drain var(--t) linear forwards!important}}
+
+/* Blackjack. The whole game fits the viewport: every action happens on the table, nothing scrolls. */
+.bj-page{height:100dvh;overflow:hidden}
+.bj{flex:1;min-height:0;display:flex;padding:14px 20px 18px}
+.bj .ctable{--cw:clamp(44px,min(9.5vw,11.5dvh),120px)}
+.bj .ctable>.in{display:flex}
+.bj-grid{position:relative;z-index:1;flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto minmax(0,1.3fr) auto;gap:6px;padding:14px 22px 16px}
+.bj-bar{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.bj-hud{display:flex;gap:22px}
+.bj-stat{display:grid}
+.bj-stat small{color:var(--tx2);font-size:12px}
+.bj-stat b{font:italic 700 20px/1.15 var(--f);font-variant-numeric:tabular-nums}
+.bj-bar-r{display:flex;align-items:center;gap:20px}
+.bj-link{color:var(--tx2);font-weight:500;font-size:14px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line);transition:color .15s}
+.bj-link:hover{color:var(--tx)}
+.bj-zone{display:flex;min-height:0}
+.bj-dealer{--from-y:-12dvh;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.bj-player{--from-y:-48dvh;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 22px}
+.bj-player.many{--cw:clamp(38px,min(6.8vw,9dvh),86px)}
+.bj-lbl{display:flex;align-items:center;gap:10px;color:var(--tx2);font-weight:500}
+.bj-tot{display:inline-block;min-height:24px;padding:1px 10px;background:rgba(11,14,11,.6);border:1px solid var(--line);color:var(--tx);font-weight:600;font-variant-numeric:tabular-nums}
+.bj-hand{display:grid;justify-items:center;gap:8px;padding:6px 10px 8px;border-bottom:3px solid transparent;transition:border-color .2s}
+.bj-hand.on{border-bottom-color:var(--acc)}
+.bj-hinfo{display:flex;align-items:center;gap:10px;min-height:40px}
+.bj-amt{color:var(--tx2);font-variant-numeric:tabular-nums}
+.bj-spot{display:grid;place-items:center;width:64px;aspect-ratio:1;border:1.5px dashed rgba(197,249,70,.35);border-radius:50%;color:var(--tx3);font-size:13px}
+.bj-res{font-weight:600;animation:bj-in .3s both}
+.bj-res.win{color:var(--ok)}.bj-res.blackjack{color:var(--acc)}.bj-res.push{color:var(--tx2)}.bj-res.lose,.bj-res.bust{color:var(--bad)}
+.bj-turn{color:var(--acc);font-size:13px;font-weight:600}
+@keyframes bj-in{from{opacity:0;translate:0 4px}}
+.bj-msg{justify-self:center;max-width:46ch;min-height:1.3em;text-align:center;font:italic 700 clamp(16px,2.3vw,24px)/1.25 var(--f);text-wrap:balance}
+.bj-tray{display:flex;align-items:center;justify-content:center;min-height:76px;padding-top:12px;border-top:1px solid rgba(41,51,41,.7)}
+.bj-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 22px}
+.bj-rack{display:flex;gap:12px;padding-bottom:4px}
+.bj-rack .chip{--sz:clamp(44px,5vw,58px)}
+.bj-betctl{display:flex;align-items:center;gap:10px}
+.bj-betamt{min-width:6ch;font:italic 700 20px var(--f);font-variant-numeric:tabular-nums;text-align:right}
+.bj-note{color:var(--tx2)}
+.bj-acts{display:grid;grid-template-columns:repeat(4,minmax(0,150px));gap:12px;justify-content:center;width:100%}
+.bj .btn{height:46px}
+
+.bj-rules{width:min(920px,calc(100vw - 32px));max-height:min(86dvh,760px);margin:auto;padding:0;border:1px solid var(--line);background:var(--s1);color:var(--tx);overflow:auto}
+.bj-rules::backdrop{background:rgba(5,7,5,.72)}
+.bj-rules-in{display:grid;gap:8px;padding:20px 24px 26px}
+.bj-rules-head{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.bj-rules h2{font:italic 700 26px var(--f)}
+.bj-rules-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px 36px;color:var(--tx2);font-size:14px;line-height:1.5}
+.bj-rules h3{margin:14px 0 6px;color:var(--tx);font-size:15px;font-weight:600}
+.bj-rules ul,.bj-rules ol{display:grid;gap:5px;padding-left:18px}
+.bj-rules b{color:var(--tx);font-weight:600}
+.bj-pay{display:grid;grid-template-columns:auto 1fr;gap:1px;background:var(--line);border:1px solid var(--line)}
+.bj-pay span{padding:7px 10px;background:var(--s1)}
+.bj-pay span:nth-child(odd){color:var(--tx)}
+
+@media(max-width:700px){
+  .bj{padding:8px}
+  .bj .ctable{--c0:18px;--cw:clamp(44px,min(15vw,10dvh),90px)}
+  .bj-grid{padding:12px 10px 12px}
+  .bj-hud{gap:14px}
+  .bj-stat b{font-size:16px}
+  .cshoe small{display:none}
+  .bj-rack{gap:8px}
+  .bj-acts{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .bj .btn{padding:0 10px}
+  .bj .btn kbd{display:none}
+}
+@media(max-height:620px){.bj{padding:8px 14px 10px}.bj-grid{padding-top:10px;padding-bottom:10px}.bj-tray{min-height:64px;padding-top:8px}}

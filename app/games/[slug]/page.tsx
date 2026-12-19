@@ -2,15 +2,18 @@ import type { ComponentType } from 'react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { games, gamesBySlug } from '@/games/registry/game-registry'
+import { BlackjackGame } from '@/components/play/blackjack-game'
 import { MergeGame } from '@/components/play/merge-game'
 import { NumberMemoryGame } from '@/components/play/number-memory-game'
 import { VerbalMemoryGame } from '@/components/play/verbal-memory-game'
+import '@/components/cards/cards.css'
 import '@/components/play/game.css'
 
 const playable: Record<string, ComponentType> = {
   '2048': MergeGame,
   'verbal-memory': VerbalMemoryGame,
   'number-memory': NumberMemoryGame,
+  blackjack: BlackjackGame,
 }
 
 export function generateStaticParams() {

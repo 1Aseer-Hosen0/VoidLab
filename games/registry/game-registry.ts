@@ -12,7 +12,7 @@ export const games: GameDefinition[] = [
   { slug: 'chess', name: 'Chess', genre: 'Strategy', desc: 'Play the CPU at your level, from beginner to club strength.', mins: 30, ai: true, art: 'chess' },
   { slug: 'drop', name: 'Drop Four', genre: 'Strategy', desc: 'Line up four discs before the CPU does.', mins: 5, ai: true, art: 'drop' },
   { slug: 'solitaire', name: 'Solitaire', genre: 'Card', desc: 'Build four suits from ace to king. Undo is always on.', mins: 12, ai: false, art: 'cards' },
-  { slug: 'blackjack', name: 'Twenty-One', genre: 'Card', desc: 'Beat the dealer without going over. Chips carry between rounds.', mins: 10, ai: true, art: 'twentyone' },
+  { slug: 'blackjack', name: 'Blackjack', genre: 'Card', desc: 'Beat the dealer without going over. Chips carry between rounds.', mins: 10, ai: true, art: 'twentyone' },
   { slug: 'serpent', name: 'Serpent', genre: 'Arcade', desc: 'Eat, grow, and stay off your own tail. Speeds up as you go.', mins: 3, ai: false, art: 'snake' },
   { slug: 'breaker', name: 'Breaker', genre: 'Arcade', desc: 'Bounce the ball, clear the wall, catch the power-ups.', mins: 6, ai: false, art: 'breaker' },
 ]
