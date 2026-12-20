@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { GameHeader } from './game-header'
 import { newRun, showMs, submit, type Cell, type NumberState } from '@/games/engines/number-memory-engine'
+import './game.css'
 
 const KEY = 'voidlab:number-memory'
 type Mode = 'ready' | 'show' | 'input' | 'right' | 'over'
@@ -156,7 +157,7 @@ export function NumberMemoryGame() {
   return (
     <div className="gp">
       <GameHeader />
-      <main className="vm nm">
+      <main className="vm nmg">
         <div className="col">
           <div>
             <h1>Number memory</h1>

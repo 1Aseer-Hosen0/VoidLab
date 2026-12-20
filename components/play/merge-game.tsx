@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { GameHeader } from './game-header'
 import {
   DIRECTION_NAMES,
+  canMove,
   isValidState,
   move,
   newGame,
@@ -12,6 +13,7 @@ import {
   type MergeState,
   type Tile,
 } from '@/games/engines/merge-engine'
+import './game.css'
 
 const KEY = 'voidlab:2048'
 const KEYMAP: Record<string, Direction> = {
@@ -41,7 +43,7 @@ function loadGame(): Game {
     if (o) {
       best = +o.best || 0
       if (isValidState(o.st)) {
-        st = { ...o.st, won: !!o.st.won, keep: !!o.st.keep, over: false }
+        st = { ...o.st, won: !!o.st.won, keep: !!o.st.keep, over: !canMove(o.st.tiles) }
         hist = Array.isArray(o.hist) ? o.hist.filter(isValidState) : []
       }
     }

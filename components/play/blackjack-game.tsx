@@ -1,17 +1,18 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { preload } from 'react-dom'
 import { GameHeader } from './game-header'
 import { BlackjackRules } from './blackjack-rules'
 import { CardTable, CardShoe } from '@/components/cards/card-table'
 import { CardHand } from '@/components/cards/card-hand'
 import { CHIP_VALUES, ChipButton, ChipStack } from '@/components/cards/chips'
-import { ALL_CARD_IMAGES, RANK_NAMES } from '@/games/engines/cards/deck'
+import { RANK_NAMES } from '@/games/engines/cards/deck'
+import '@/components/cards/cards.css'
 import {
   MAX_BET, MIN_BET, START_BANK, canBet, cardsLeft, cutReached, deal, dealerStep, double, handLabel, hit, insurance,
   isBlackjack, newTable, options, revealHole, split, stand, total, type Hand, type Table,
 } from '@/games/engines/blackjack-engine'
+import './game.css'
 
 const KEY = 'voidlab:blackjack'
 const CHIP_KEYS: Record<string, number> = { '1': 10, '2': 50, '3': 100, '4': 500 }
@@ -48,8 +49,6 @@ function resultMsg(s: Table) {
 }
 
 export function BlackjackGame() {
-  for (const src of ALL_CARD_IMAGES) preload(src, { as: 'image' })
-
   const [st, setSt] = useState<Table | null>(null)
   const [bet, setBet] = useState(0)
   const [busy, setBusy] = useState(false)
@@ -95,7 +94,7 @@ export function BlackjackGame() {
     commit(t)
     const b = prefill(t)
     setBetValue(b)
-    setMsg(t.bank < MIN_BET ? 'You’re out of chips.' : b ? `Place your bet. Your last bet was ${money(b)}.` : 'Place your bet.')
+    setMsg(t.bank < MIN_BET ? 'Youâ€™re out of chips.' : b ? `Place your bet. Your last bet was ${money(b)}.` : 'Place your bet.')
   }, [])
 
   const finishRound = (s: Table) => {
@@ -103,7 +102,7 @@ export function BlackjackGame() {
     setPeak(peakRef.current)
     save(s)
     setBetValue(prefill(s))
-    setMsg(resultMsg(s) + (s.bank < MIN_BET ? ' You’re out of chips.' : ''))
+    setMsg(resultMsg(s) + (s.bank < MIN_BET ? ' Youâ€™re out of chips.' : ''))
   }
 
   /** The round ended without the dealer drawing: turn the hole card, then show the result. */
@@ -313,7 +312,7 @@ export function BlackjackGame() {
               ) : (
                 <div className="bj-hand">
                   <CardHand cards={[]} label="Your hand" />
-                  <div className="bj-spot" aria-label={`Bet ${money(bet)}`}>
+                  <div className="bj-spot" role="img" aria-label={`Bet ${money(bet)}`}>
                     {bet > 0 ? <ChipStack amount={bet} /> : <span>Bet</span>}
                   </div>
                 </div>
@@ -323,7 +322,7 @@ export function BlackjackGame() {
             <div className="bj-tray" inert={busy}>
               {broke ? (
                 <div className="bj-row">
-                  <span className="bj-note">You’re out of chips.</span>
+                  <span className="bj-note">Youâ€™re out of chips.</span>
                   <button type="button" className="btn pri" onClick={rebuy}>
                     Rebuy {money(START_BANK)}
                   </button>
@@ -394,7 +393,7 @@ function PlayerHand({ hand, index, active, multi, showResult, delays }: { hand: 
       {showResult && hand.result ? (
         <b className={`bj-res ${hand.result}`}>
           {RESULT_TEXT[hand.result]}
-          {net ? ` ${net > 0 ? '+' : '−'}${money(Math.abs(net))}` : ''}
+          {net ? ` ${net > 0 ? '+' : 'âˆ’'}${money(Math.abs(net))}` : ''}
         </b>
       ) : active && multi ? (
         <span className="bj-turn">Playing this hand</span>

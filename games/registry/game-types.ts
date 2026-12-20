@@ -25,9 +25,3 @@ export interface GameDefinition {
   ai: boolean
   art: GameArt
 }
-
-export interface ResumeEntry {
-  slug: string
-  note: string
-  progress: number
-}

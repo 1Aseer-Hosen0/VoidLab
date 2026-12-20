@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { GameHeader } from './game-header'
 import { LIVES, answer, newRun, type Choice, type VerbalState } from '@/games/engines/verbal-memory-engine'
+import './game.css'
 
 const KEY = 'voidlab:verbal-memory'
 type Mode = 'ready' | 'play' | 'over'

@@ -1,4 +1,4 @@
-import type { GameDefinition, ResumeEntry } from './game-types'
+import type { GameDefinition } from './game-types'
 
 export const games: GameDefinition[] = [
   { slug: 'cipher', name: 'Cipher', genre: 'Word', desc: 'Find the hidden five-letter word in six tries.', mins: 3, ai: false, art: 'cipher' },
@@ -19,16 +19,10 @@ export const games: GameDefinition[] = [
 
 export const gamesBySlug: Record<string, GameDefinition> = Object.fromEntries(games.map((g) => [g.slug, g]))
 
-export const resumeEntries: ResumeEntry[] = [
-  { slug: 'sudoku', note: 'Hard, 62% solved', progress: 62 },
-  { slug: 'chess', note: 'Move 23 against the CPU', progress: 40 },
-  { slug: 'solitaire', note: 'Round 3, 14 cards left', progress: 78 },
-]
-
 export const genres = ['All', 'Puzzle', 'Word', 'Strategy', 'Card', 'Logic', 'Arcade'] as const
 
 export const lengthFilters: { label: string; max: number }[] = [
-  { label: 'Any length', max: 99 },
+  { label: 'Any length', max: Number.POSITIVE_INFINITY },
   { label: 'Up to 5 min', max: 5 },
   { label: 'Up to 15 min', max: 15 },
 ]
@@ -36,7 +30,7 @@ export const lengthFilters: { label: string; max: number }[] = [
 export const quickStartBuckets = [
   { minutes: 2, title: 'Quick hit', range: 'Under 3 minutes', min: 0, max: 3 },
   { minutes: 10, title: 'Warm-up', range: '4 to 10 minutes', min: 4, max: 10 },
-  { minutes: 30, title: 'Settle in', range: 'Over 10 minutes', min: 11, max: 99 },
+  { minutes: 30, title: 'Settle in', range: 'Over 10 minutes', min: 11, max: Number.POSITIVE_INFINITY },
 ] as const
 
 export function gameHref(slug: string) {

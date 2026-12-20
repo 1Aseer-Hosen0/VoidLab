@@ -114,22 +114,26 @@ export function move(st: MergeState, d: Direction): MoveResult {
   return { state: ns, moved: true, gone, gain }
 }
 
+const isTile = (t: unknown): t is Tile => {
+  if (!t || typeof t !== 'object') return false
+  const { id, x, y, v } = t as Partial<Tile>
+  return (
+    typeof id === 'number' && Number.isInteger(id) &&
+    typeof x === 'number' && Number.isInteger(x) && x >= 0 && x < SIZE &&
+    typeof y === 'number' && Number.isInteger(y) && y >= 0 && y < SIZE &&
+    typeof v === 'number' && Number.isInteger(v) && v >= 2 && (v & (v - 1)) === 0
+  )
+}
+
 export const isValidState = (s: unknown): s is MergeState => {
   if (!s || typeof s !== 'object') return false
-  const st = s as MergeState
+  const st = s as Partial<MergeState>
   return (
     Array.isArray(st.tiles) &&
-    (['score', 'seed', 'nid'] as const).every((k) => Number.isFinite(st[k])) &&
-    st.tiles.every(
-      (t) =>
-        [t.id, t.x, t.y].every(Number.isInteger) &&
-        t.x >= 0 &&
-        t.x < SIZE &&
-        t.y >= 0 &&
-        t.y < SIZE &&
-        t.v >= 2 &&
-        (t.v & (t.v - 1)) === 0,
-    ) &&
+    st.tiles.every(isTile) &&
+    typeof st.score === 'number' && Number.isFinite(st.score) &&
+    typeof st.seed === 'number' && Number.isInteger(st.seed) &&
+    typeof st.nid === 'number' && Number.isInteger(st.nid) &&
     new Set(st.tiles.map((t) => t.y * SIZE + t.x)).size === st.tiles.length
   )
 }

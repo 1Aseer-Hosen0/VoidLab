@@ -14,7 +14,6 @@ interface TopBarProps {
 export function TopBar({ query, onQueryChange, onSurprise, onOpenProfile, profileOpen, searchRef, avatarRef }: TopBarProps) {
   return (
     <header className="bar">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="mlogo" src="/logo/voidlab-wordmark.png" alt="VoidLab" width={400} height={51} />
       <div className="search" role="search">
         <Icon name="search" />
@@ -30,7 +29,7 @@ export function TopBar({ query, onQueryChange, onSurprise, onOpenProfile, profil
         />
         <kbd>/</kbd>
       </div>
-      <button className="btn" type="button" onClick={onSurprise}>
+      <button className="btn" type="button" aria-label="Surprise me" onClick={onSurprise}>
         <Icon name="shuffle" />
         <span>Surprise me</span>
       </button>
@@ -43,7 +42,7 @@ export function TopBar({ query, onQueryChange, onSurprise, onOpenProfile, profil
         aria-controls="me"
         onClick={onOpenProfile}
       >
-        <span className="in">P4</span>
+        <span className="in">G</span>
       </button>
     </header>
   )

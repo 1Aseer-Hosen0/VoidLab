@@ -7,7 +7,7 @@ export function ChipButton({ value, disabled, onAdd, shortcut }: { value: number
   return (
     <button
       type="button"
-      className={`chip c${value}`}
+      className={`casino-chip c${value}`}
       data-v={value}
       disabled={disabled}
       onClick={() => onAdd(value)}
@@ -31,7 +31,7 @@ export function ChipStack({ amount, max = 8 }: { amount: number; max?: number })
   return (
     <span className="cstack" style={{ '--n': shown.length } as CSSProperties} aria-hidden="true">
       {shown.map((d, i) => (
-        <i key={i} className={`chip c${d}`} data-v={d} style={{ '--i': i } as CSSProperties} />
+        <i key={i} className={`casino-chip c${d}`} data-v={d} style={{ '--i': i } as CSSProperties} />
       ))}
     </span>
   )

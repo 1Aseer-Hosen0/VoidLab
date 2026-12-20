@@ -16,7 +16,7 @@ export interface CardHandProps {
 export function CardHand({ cards, isFaceDown, delays, placeholders = 2, label }: CardHandProps) {
   if (!cards.length) {
     return (
-      <div className="chand" aria-label={label}>
+      <div className="chand" role="group" aria-label={label}>
         {Array.from({ length: placeholders }, (_, i) => (
           <span key={i} className="cslot" />
         ))}
@@ -24,7 +24,7 @@ export function CardHand({ cards, isFaceDown, delays, placeholders = 2, label }:
     )
   }
   return (
-    <div className="chand" aria-label={label}>
+    <div className="chand" role="group" aria-label={label}>
       {cards.map((c, i) => (
         <PlayingCard key={c.id} card={c} faceDown={isFaceDown?.(c, i)} delay={delays?.get(c.id) ?? 0} />
       ))}

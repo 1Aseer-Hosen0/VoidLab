@@ -1,20 +1,11 @@
-import type { ComponentType } from 'react'
 import type { Metadata } from 'next'
+import dynamic from 'next/dynamic'
 import { notFound } from 'next/navigation'
 import { games, gamesBySlug } from '@/games/registry/game-registry'
-import { BlackjackGame } from '@/components/play/blackjack-game'
-import { MergeGame } from '@/components/play/merge-game'
-import { NumberMemoryGame } from '@/components/play/number-memory-game'
-import { VerbalMemoryGame } from '@/components/play/verbal-memory-game'
-import '@/components/cards/cards.css'
-import '@/components/play/game.css'
+import { isPlayable } from '@/games/registry/playable-games'
 
-const playable: Record<string, ComponentType> = {
-  '2048': MergeGame,
-  'verbal-memory': VerbalMemoryGame,
-  'number-memory': NumberMemoryGame,
-  blackjack: BlackjackGame,
-}
+// Loaded only on playable routes so stub pages never download game styles or code.
+const GamePlayer = dynamic(() => import('@/components/play/game-player').then((m) => m.GamePlayer))
 
 export function generateStaticParams() {
   return games.map((g) => ({ slug: g.slug }))
@@ -31,8 +22,7 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
   const game = gamesBySlug[slug]
   if (!game) notFound()
 
-  const Game = playable[slug]
-  if (Game) return <Game />
+  if (isPlayable(slug)) return <GamePlayer slug={slug} />
 
   return (
     <main className="stub">

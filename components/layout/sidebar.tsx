@@ -1,10 +1,9 @@
 import { Icon, type IconName } from '@/components/shared/icons'
 
-export type SectionId = 'top' | 'resume' | 'library'
+export type SectionId = 'top' | 'library'
 
 const links: { id: SectionId; label: string; icon: IconName }[] = [
   { id: 'top', label: 'Home', icon: 'home' },
-  { id: 'resume', label: 'Continue', icon: 'play' },
   { id: 'library', label: 'Library', icon: 'grid' },
 ]
 
@@ -13,11 +12,10 @@ const soon: { label: string; icon: IconName }[] = [
   { label: 'Settings', icon: 'set' },
 ]
 
-export function Sidebar({ active }: { active: SectionId }) {
+export function Sidebar({ active, inert }: { active: SectionId; inert?: boolean }) {
   return (
-    <aside className="nav">
+    <aside className="nav" inert={inert || undefined}>
       <a className="logo" href="#top">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo/voidlab-wordmark.png" alt="VoidLab" width={400} height={51} />
       </a>
       <nav aria-label="Main">
