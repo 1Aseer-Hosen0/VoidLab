@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { games, gamesBySlug } from '@/games/registry/game-registry'
 import { isPlayable } from '@/games/registry/playable-games'
 
-// Loaded only on playable routes so stub pages never download game styles or code.
+// Loaded only on game routes so the home page never downloads game styles or code.
 const GamePlayer = dynamic(() => import('@/components/play/game-player').then((m) => m.GamePlayer))
 
 export function generateStaticParams() {
@@ -22,16 +22,7 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
   const game = gamesBySlug[slug]
   if (!game) notFound()
 
-  if (isPlayable(slug)) return <GamePlayer slug={slug} />
+  if (!isPlayable(slug)) notFound()
 
-  return (
-    <main className="stub">
-      <div>
-        <h1>{game.name}</h1>
-        This tab is where {game.name} will run.
-        <br />
-        <small>Game module not built yet. Prototype stub.</small>
-      </div>
-    </main>
-  )
+  return <GamePlayer slug={slug} />
 }

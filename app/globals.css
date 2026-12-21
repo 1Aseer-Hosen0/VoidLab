@@ -46,7 +46,3 @@ a.cut:hover,button.cut:hover:not(:disabled),.cut:focus-visible{background:var(--
 .btn.pri .i{fill:currentColor;width:14px;height:14px}
 
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-
-/* game tab placeholder (stands in until each game module is built) */
-.stub{grid-column:1/-1;height:100dvh;display:grid;place-items:center;background:var(--bg);color:var(--tx2);font:500 17px var(--f);text-align:center}
-.stub h1{margin:0 0 10px;color:var(--acc);font:italic 700 48px var(--fd);max-width:none}

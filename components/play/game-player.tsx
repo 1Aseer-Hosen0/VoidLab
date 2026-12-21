@@ -10,6 +10,9 @@ const playable: Record<PlayableSlug, ComponentType> = {
   'verbal-memory': dynamic(() => import('./verbal-memory-game').then((m) => m.VerbalMemoryGame)),
   'number-memory': dynamic(() => import('./number-memory-game').then((m) => m.NumberMemoryGame)),
   blackjack: dynamic(() => import('./blackjack-game').then((m) => m.BlackjackGame)),
+  wordle: dynamic(() => import('./wordle-game').then((m) => m.WordleGame)),
+  'visual-memory': dynamic(() => import('./visual-memory-game').then((m) => m.VisualMemoryGame)),
+  sudoku: dynamic(() => import('./sudoku-game').then((m) => m.SudokuGame)),
 }
 
 export function GamePlayer({ slug }: { slug: string }) {

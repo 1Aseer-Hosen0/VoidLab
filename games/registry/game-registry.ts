@@ -1,25 +1,18 @@
 import type { GameDefinition } from './game-types'
 
 export const games: GameDefinition[] = [
-  { slug: 'cipher', name: 'Cipher', genre: 'Word', desc: 'Find the hidden five-letter word in six tries.', mins: 3, ai: false, art: 'cipher' },
-  { slug: 'scramble', name: 'Scramble', genre: 'Word', desc: 'Unjumble as many words as you can before time runs out.', mins: 3, ai: false, art: 'scramble' },
-  { slug: 'sudoku', name: 'Sudoku', genre: 'Logic', desc: 'Fill the grid so every row, column and box holds 1 to 9.', mins: 15, ai: false, art: 'sudoku' },
-  { slug: 'sweeper', name: 'Sweeper', genre: 'Logic', desc: 'Clear the field using number clues. One wrong tap ends the run.', mins: 5, ai: false, art: 'sweeper' },
-  { slug: 'verbal-memory', name: 'Verbal Memory', genre: 'Word', desc: 'Seen it, or is it new? Three wrong calls end the run.', mins: 3, ai: false, art: 'verbal' },
   { slug: '2048', name: '2048', genre: 'Puzzle', desc: 'Slide matching tiles together and reach 2048. Undo is always on.', mins: 8, ai: false, art: 'merge' },
+  { slug: 'verbal-memory', name: 'Verbal Memory', genre: 'Word', desc: 'Seen it, or is it new? Three wrong calls end the run.', mins: 3, ai: false, art: 'verbal' },
   { slug: 'number-memory', name: 'Number Memory', genre: 'Logic', desc: 'Hold the digits, then type them back. One mistake ends the run.', mins: 3, ai: false, art: 'number' },
-  { slug: 'lights', name: 'Lights Out', genre: 'Puzzle', desc: 'Switch every light off. Each tap flips its neighbours too.', mins: 5, ai: false, art: 'lights' },
-  { slug: 'chess', name: 'Chess', genre: 'Strategy', desc: 'Play the CPU at your level, from beginner to club strength.', mins: 30, ai: true, art: 'chess' },
-  { slug: 'drop', name: 'Drop Four', genre: 'Strategy', desc: 'Line up four discs before the CPU does.', mins: 5, ai: true, art: 'drop' },
-  { slug: 'solitaire', name: 'Solitaire', genre: 'Card', desc: 'Build four suits from ace to king. Undo is always on.', mins: 12, ai: false, art: 'cards' },
   { slug: 'blackjack', name: 'Blackjack', genre: 'Card', desc: 'Beat the dealer without going over. Chips carry between rounds.', mins: 10, ai: true, art: 'twentyone' },
-  { slug: 'serpent', name: 'Serpent', genre: 'Arcade', desc: 'Eat, grow, and stay off your own tail. Speeds up as you go.', mins: 3, ai: false, art: 'snake' },
-  { slug: 'breaker', name: 'Breaker', genre: 'Arcade', desc: 'Bounce the ball, clear the wall, catch the power-ups.', mins: 6, ai: false, art: 'breaker' },
+  { slug: 'wordle', name: 'Wordle', genre: 'Word', desc: 'Guess the hidden five-letter word in six tries. One daily puzzle, plus unlimited practice.', mins: 3, ai: false, art: 'wordle' },
+  { slug: 'visual-memory', name: 'Visual Memory', genre: 'Logic', desc: 'Squares flash, then the board goes dark. Tap the ones you saw before three misses cost a life.', mins: 3, ai: false, art: 'visual' },
+  { slug: 'sudoku', name: 'Sudoku', genre: 'Puzzle', desc: 'Fill the grid so every row, column and box holds 1 to 9. A fresh daily puzzle, plus six practice levels.', mins: 8, ai: false, art: 'sudoku' },
 ]
 
 export const gamesBySlug: Record<string, GameDefinition> = Object.fromEntries(games.map((g) => [g.slug, g]))
 
-export const genres = ['All', 'Puzzle', 'Word', 'Strategy', 'Card', 'Logic', 'Arcade'] as const
+export const genres: string[] = ['All', ...new Set(games.map((g) => g.genre))]
 
 export const lengthFilters: { label: string; max: number }[] = [
   { label: 'Any length', max: Number.POSITIVE_INFINITY },

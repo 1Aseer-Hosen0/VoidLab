@@ -1,0 +1,59 @@
+/* Visual memory. Reuses the .vm shell from game.css; board and states live under .vmg. */
+.vm.vmg .col{width:min(100%,640px)}
+.vmg .msg{min-height:3em;font-weight:500;color:var(--tx2)}
+.vmg .msg b{color:var(--tx);font-weight:600}
+
+.vmg .card{--c0:24px;justify-self:center;width:min(100%,560px,max(360px,calc(100dvh - 350px)));aspect-ratio:1}
+.vmg .card>.in{position:relative;padding:14px}
+.vmg .grid{--gap:10px;display:grid;grid-template-columns:repeat(var(--n),1fr);grid-template-rows:repeat(var(--n),1fr);gap:var(--gap);width:100%;height:100%;container-type:size}
+.vmg .grid[data-n="6"],.vmg .grid[data-n="7"]{--gap:6px}
+
+.vmg .sq{--c0:clamp(5px,calc(30cqw/var(--n)*.3),14px);display:block;width:100%;height:100%;background:var(--line)}
+.vmg .sq>.in{display:grid;place-items:center;background:var(--s2)}
+.vmg .sq svg{width:42%;height:42%;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+/* Square states: frame + fill + icon or dot, so state never relies on colour alone. */
+.vmg .grid .sq:hover:not(:disabled):not(:focus-visible){background:var(--line)}
+.vmg .grid.go .sq{cursor:pointer}
+.vmg .grid.go .sq:hover:not(.done):not(:focus-visible){background:var(--tx2)}
+.vmg .grid .sq:focus-visible{outline:0;background:var(--acc)}
+.vmg .grid .sq:focus-visible>.in{background:var(--s2);box-shadow:inset 0 0 0 3px var(--accs)}
+.vmg .grid .sq.lit>.in{background:var(--tx)}
+.vmg .grid .sq.hit>.in{background:var(--acc);color:var(--bg);animation:vm-pop .22s}
+.vmg .grid .sq.bad>.in{background:var(--bg);color:var(--bad);animation:vm-nope .3s}
+.vmg .grid .sq.missed>.in{background:var(--accs);color:var(--acc)}
+.vmg .grid .sq.missed>.in::after{content:"";width:22%;aspect-ratio:1;background:var(--acc)}
+@keyframes vm-pop{from{scale:.82}}
+@keyframes vm-nope{25%{translate:-3px}75%{translate:3px}}
+
+.vmg .ov{position:absolute;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center;background:rgba(11,14,11,.92)}
+.vmg .ov h2{font:italic 700 clamp(30px,6vw,44px)/1.05 var(--fd)}
+.vmg .ov p{max-width:42ch;color:var(--tx2)}
+
+.vmg .end{--c0:16px;justify-self:center;width:100%}
+.vmg .end>.in{display:grid;justify-items:center;gap:12px;padding:20px;text-align:center}
+.vmg .end h2{font:italic 700 32px/1.1 var(--fd)}
+.vmg .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;width:100%;background:var(--line);border:1px solid var(--line)}
+.vmg .stats div{padding:10px 8px;background:var(--s1)}
+.vmg .stats b{display:block;font:italic 700 24px/1.1 var(--fd);font-variant-numeric:tabular-nums}
+.vmg .stats small{color:var(--tx2);font-size:13px}
+
+@media(max-width:600px){
+  .vmg .box .in{padding:8px 12px}
+  .vmg .box b{font-size:24px}
+  .vmg .card>.in{padding:10px}
+}
+@media(max-width:460px){
+  /* Compact the top of the page so Start stays above the fold on small phones. */
+  .vm.vmg{padding-top:12px}
+  .vmg .col{gap:10px}
+}
+@media(max-width:380px){
+  /* Keep the intro inside the square card on small phones. */
+  .vmg .ov{padding:16px;gap:8px}
+  .vmg .ov h2{font-size:26px}
+  .vmg .ov p{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  .vmg *,.vmg ::before,.vmg ::after{animation:none!important;transition:none!important}
+}

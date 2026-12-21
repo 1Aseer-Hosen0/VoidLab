@@ -94,7 +94,7 @@ export function BlackjackGame() {
     commit(t)
     const b = prefill(t)
     setBetValue(b)
-    setMsg(t.bank < MIN_BET ? 'Youâ€™re out of chips.' : b ? `Place your bet. Your last bet was ${money(b)}.` : 'Place your bet.')
+    setMsg(t.bank < MIN_BET ? 'You’re out of chips.' : b ? `Place your bet. Your last bet was ${money(b)}.` : 'Place your bet.')
   }, [])
 
   const finishRound = (s: Table) => {
@@ -102,7 +102,7 @@ export function BlackjackGame() {
     setPeak(peakRef.current)
     save(s)
     setBetValue(prefill(s))
-    setMsg(resultMsg(s) + (s.bank < MIN_BET ? ' Youâ€™re out of chips.' : ''))
+    setMsg(resultMsg(s) + (s.bank < MIN_BET ? ' You’re out of chips.' : ''))
   }
 
   /** The round ended without the dealer drawing: turn the hole card, then show the result. */
@@ -322,7 +322,7 @@ export function BlackjackGame() {
             <div className="bj-tray" inert={busy}>
               {broke ? (
                 <div className="bj-row">
-                  <span className="bj-note">Youâ€™re out of chips.</span>
+                  <span className="bj-note">You’re out of chips.</span>
                   <button type="button" className="btn pri" onClick={rebuy}>
                     Rebuy {money(START_BANK)}
                   </button>
@@ -393,7 +393,7 @@ function PlayerHand({ hand, index, active, multi, showResult, delays }: { hand: 
       {showResult && hand.result ? (
         <b className={`bj-res ${hand.result}`}>
           {RESULT_TEXT[hand.result]}
-          {net ? ` ${net > 0 ? '+' : 'âˆ’'}${money(Math.abs(net))}` : ''}
+          {net ? ` ${net > 0 ? '+' : '−'}${money(Math.abs(net))}` : ''}
         </b>
       ) : active && multi ? (
         <span className="bj-turn">Playing this hand</span>

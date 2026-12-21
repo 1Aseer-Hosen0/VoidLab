@@ -44,7 +44,7 @@ export function Library({ query, genre, max, list, onGenre, onMax, onReset }: Li
       <div className="cut empty" hidden={list.length > 0}>
         <div className="in">
           <b>{q ? `Nothing matches \u201C${q}\u201D` : 'Nothing fits those filters'}</b>
-          <p>{'Try a genre like puzzle, a word like \u201Cchess\u201D, or let us choose for you.'}</p>
+          <p>{'Try a genre like puzzle, a word like \u201Cmemory\u201D, or let us choose for you.'}</p>
           <button className="btn" type="button" onClick={onReset}>
             Clear search and filters
           </button>

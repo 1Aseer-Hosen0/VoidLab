@@ -491,7 +491,7 @@ A framed card beside the quick-start block (below it when the content area is 86
 
 Contents:
 
-- Title: "Today’s [game name]" (prototype: "Today’s Cipher").
+- Title: "Today’s [game name]" (prototype: "Today’s Wordle").
 - One line of description.
 - A decorative board preview (two filled rows and one active row with a blinking cursor). It is `aria-hidden` and explains the game at a glance.
 - A live countdown to the next daily, resetting at the player’s local midnight, in tabular numerals.

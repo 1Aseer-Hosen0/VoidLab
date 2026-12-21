@@ -1,4 +1,4 @@
-export const playableSlugs = ['2048', 'verbal-memory', 'number-memory', 'blackjack'] as const
+export const playableSlugs = ['2048', 'verbal-memory', 'number-memory', 'blackjack', 'wordle', 'visual-memory', 'sudoku'] as const
 
 export type PlayableSlug = (typeof playableSlugs)[number]
 
