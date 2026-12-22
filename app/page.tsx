@@ -1,6 +1,6 @@
-import { HomeShell } from '@/components/layout/home-shell'
-import './home.css'
+import { VoidView } from '@/components/dashboard/void-view'
+import './platform.css'
 
-export default function HomePage() {
-  return <HomeShell />
+export default function VoidPage() {
+  return <VoidView />
 }

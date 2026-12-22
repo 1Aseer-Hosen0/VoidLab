@@ -1,5 +1,6 @@
 export type IconName =
-  | 'home'
+  | 'void'
+  | 'sun'
   | 'play'
   | 'grid'
   | 'chart'
@@ -25,7 +26,8 @@ export function IconSprite() {
   return (
     <svg style={{ display: 'none' }} aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" /></symbol>
+        <symbol id="i-void" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" /><ellipse cx="12" cy="12" rx="9.5" ry="4.3" transform="rotate(-28 12 12)" /></symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1" /></symbol>
         <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" /></symbol>
         <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" /></symbol>
         <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20v-9M10 20V4M16 20v-6M2 20h20" /></symbol>

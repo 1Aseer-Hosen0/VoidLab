@@ -24,7 +24,7 @@ export function ProfilePanel({ open, onClose, closeRef }: ProfilePanelProps) {
       </div>
       <section>
         <h3>Your stats</h3>
-        <p className="note">No stats yet. Pick a game from the library to start playing.</p>
+        <p className="note">No stats yet. Pick a game from the Lab to start playing.</p>
       </section>
     </aside>
   )

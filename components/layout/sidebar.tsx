@@ -1,10 +1,12 @@
+import Link from 'next/link'
 import { Icon, type IconName } from '@/components/shared/icons'
 
-export type SectionId = 'top' | 'library'
+export type PlatformSection = 'void' | 'day-up' | 'lab'
 
-const links: { id: SectionId; label: string; icon: IconName }[] = [
-  { id: 'top', label: 'Home', icon: 'home' },
-  { id: 'library', label: 'Library', icon: 'grid' },
+const links: { id: PlatformSection; label: string; href: string; icon: IconName }[] = [
+  { id: 'void', label: 'Void', href: '/', icon: 'void' },
+  { id: 'day-up', label: 'Day Up', href: '/day-up', icon: 'sun' },
+  { id: 'lab', label: 'Lab', href: '/lab', icon: 'grid' },
 ]
 
 const soon: { label: string; icon: IconName }[] = [
@@ -12,20 +14,20 @@ const soon: { label: string; icon: IconName }[] = [
   { label: 'Settings', icon: 'set' },
 ]
 
-export function Sidebar({ active, inert }: { active: SectionId; inert?: boolean }) {
+export function Sidebar({ active, inert }: { active: PlatformSection; inert?: boolean }) {
   return (
     <aside className="nav" inert={inert || undefined}>
-      <a className="logo" href="#top">
+      <Link className="logo" href="/">
         <img src="/logo/voidlab-wordmark.png" alt="VoidLab" width={400} height={51} />
-      </a>
+      </Link>
       <nav aria-label="Main">
         <ul>
           {links.map((l) => (
             <li key={l.id}>
-              <a href={`#${l.id}`} aria-label={l.label} aria-current={active === l.id ? 'page' : undefined}>
+              <Link href={l.href} aria-label={l.label} aria-current={active === l.id ? 'page' : undefined}>
                 <Icon name={l.icon} />
                 <span>{l.label}</span>
-              </a>
+              </Link>
             </li>
           ))}
           {soon.map((s) => (

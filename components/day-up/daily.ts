@@ -1,0 +1,146 @@
+import { games } from '@/games/registry/game-registry'
+import type { GameDefinition } from '@/games/registry/game-types'
+
+export type DailyState = 'new' | 'play' | 'won' | 'lost'
+
+export interface DailyProgress {
+  state: DailyState
+  label: string
+  detail: string
+  streak: number
+  best: number
+}
+
+export interface DailyStatus extends DailyProgress {
+  slug: string
+}
+
+export const STATE_LABEL: Record<DailyState, string> = {
+  new: 'Not started',
+  play: 'In progress',
+  won: 'Solved',
+  lost: 'Missed',
+}
+
+/** Registry games with a daily mode, in registry order. */
+export const dailyGames: GameDefinition[] = games.filter((g) => g.daily)
+
+// Read-only view of the games' local saves (keys and shapes mirror the engines).
+// Kept lightweight so platform pages do not pull full engines or word lists into their bundle.
+const EPOCH_UTC = Date.UTC(2026, 0, 1)
+const DAY_MS = 86_400_000
+const dayNumber = (d: Date): number =>
+  Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - EPOCH_UTC) / DAY_MS)
+
+const WORDLE_KEY = 'voidlab:wordle'
+const SUDOKU_KEY = 'voidlab:sudoku'
+const SUDOKU_DAILY_LEVELS = ['master', 'easy', 'medium', 'medium', 'hard', 'hard', 'expert'] as const
+const SUDOKU_LEVEL_NAMES: Record<string, string> = {
+  easy: 'Easy',
+  medium: 'Medium',
+  hard: 'Hard',
+  expert: 'Expert',
+  master: 'Master',
+  extreme: 'Extreme',
+}
+
+const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
+const isCount = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0
+
+function readRaw(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+function parseSave(raw: string | null): Record<string, unknown> | null {
+  try {
+    const value: unknown = raw ? JSON.parse(raw) : null
+    return isRecord(value) ? value : null
+  } catch {
+    return null
+  }
+}
+
+/** Same streak rule as the engines: a missed daily breaks the visible streak. */
+function readStreak(stats: unknown, day: number) {
+  if (!isRecord(stats) || !isRecord(stats.daily)) return { streak: 0, best: 0 }
+  const { streak, best, lastWin } = stats.daily
+  if (!isCount(streak) || !isCount(best) || !(lastWin === null || isCount(lastWin))) return { streak: 0, best: 0 }
+  return { streak: lastWin !== null && lastWin < day - 1 ? 0 : streak, best }
+}
+
+function todayDaily(save: Record<string, unknown> | null, day: number): Record<string, unknown> | null {
+  const daily = save?.daily
+  return isRecord(daily) && daily.mode === 'daily' && daily.day === day ? daily : null
+}
+
+function fmtTime(secs: number) {
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${pad(Math.floor(secs / 60))}:${pad(secs % 60)}`
+}
+
+function readWordle(save: Record<string, unknown> | null, day: number): DailyProgress {
+  const label = `Daily #${day + 1}`
+  const { streak, best } = readStreak(save?.stats, day)
+  const daily = todayDaily(save, day)
+  const untouched = 'Six tries, one secret word'
+  if (!daily) return { state: 'new', label, detail: untouched, streak, best }
+
+  const guesses = Array.isArray(daily.guesses)
+    ? daily.guesses.filter((g) => typeof g === 'string' && /^[a-z]{5}$/.test(g)).length
+    : 0
+  const used = Math.min(guesses, 6)
+  if (daily.status === 'won' && used > 0) {
+    return { state: 'won', label, detail: `Solved in ${used} ${used === 1 ? 'guess' : 'guesses'}`, streak, best }
+  }
+  if (daily.status === 'lost' && used === 6) return { state: 'lost', label, detail: 'Out of tries for today', streak, best }
+  if (used > 0) return { state: 'play', label, detail: `${used} of 6 guesses used`, streak, best }
+  return { state: 'new', label, detail: untouched, streak, best }
+}
+
+function readSudoku(save: Record<string, unknown> | null, day: number, now: Date): DailyProgress {
+  const daily = todayDaily(save, day)
+  const fallbackLevel = SUDOKU_DAILY_LEVELS[now.getDay()] ?? 'medium'
+  const level = daily && typeof daily.level === 'string' && daily.level in SUDOKU_LEVEL_NAMES ? daily.level : fallbackLevel
+  const label = `Daily #${day + 1} · ${SUDOKU_LEVEL_NAMES[level]}`
+  const { streak, best } = readStreak(save?.stats, day)
+  if (!daily) return { state: 'new', label, detail: 'One grid, three mistakes allowed', streak, best }
+
+  const v = daily.v
+  const solution = daily.solution
+  const filled =
+    Array.isArray(v) && Array.isArray(solution) && v.length === 81 && solution.length === 81
+      ? v.reduce<number>((n, x, i) => (x === solution[i] ? n + 1 : n), 0)
+      : null
+
+  if (daily.status === 'won' && filled === 81) {
+    const secs = isCount(daily.secs) ? daily.secs : 0
+    return { state: 'won', label, detail: `Solved in ${fmtTime(secs)}`, streak, best }
+  }
+  if (daily.status === 'lost') {
+    // The first loss still has the engine's free second chance available.
+    if (daily.second !== true) {
+      return { state: 'play', label, detail: 'Out of mistakes · second chance left', streak, best }
+    }
+    return { state: 'lost', label, detail: 'Out of mistakes for today', streak, best }
+  }
+  return { state: 'play', label, detail: filled === null ? 'In progress' : `${filled}/81 filled`, streak, best }
+}
+
+export function readDailyStatuses(now: Date): DailyStatus[] {
+  const day = dayNumber(now)
+  return dailyGames.map((g) => {
+    let progress: DailyProgress
+    if (g.slug === 'wordle') progress = readWordle(parseSave(readRaw(WORDLE_KEY)), day)
+    else if (g.slug === 'sudoku') progress = readSudoku(parseSave(readRaw(SUDOKU_KEY)), day, now)
+    else progress = { state: 'new', label: `Daily #${day + 1}`, detail: '', streak: 0, best: 0 }
+    return { slug: g.slug, ...progress }
+  })
+}
+
+export function formatDay(now: Date) {
+  return now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
+}

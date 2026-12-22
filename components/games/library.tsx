@@ -10,16 +10,21 @@ interface LibraryProps {
   onGenre: (genre: string) => void
   onMax: (max: number) => void
   onReset: () => void
+  message: string
 }
 
-export function Library({ query, genre, max, list, onGenre, onMax, onReset }: LibraryProps) {
+export function Library({ query, genre, max, list, onGenre, onMax, onReset, message }: LibraryProps) {
   const q = query.trim()
   return (
-    <section id="library">
-      <div className="sh">
-        <h2>Library</h2>
+    <section className="lab" aria-labelledby="lab-title">
+      <div className="sh lab-head">
+        <h1 id="lab-title">Lab</h1>
         <span aria-live="polite">{`${list.length} of ${games.length} games`}</span>
       </div>
+      <p className="lead lab-lead">Every game in one place. Filter by genre or time, or search from the bar above.</p>
+      <p className="msg lab-msg" aria-hidden="true">
+        {message}
+      </p>
       <div className="tools">
         <div className="chips" role="group" aria-label="Filter by genre">
           {genres.map((v) => (

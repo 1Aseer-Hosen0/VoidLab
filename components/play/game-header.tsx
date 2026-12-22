@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 
 export function GameHeader({ actions }: { actions?: ReactNode }) {
   const back = (
-    <Link className="back" href="/#library">
+    <Link className="back" href="/lab">
       <span>All games</span>
     </Link>
   )

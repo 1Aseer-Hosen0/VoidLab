@@ -1,7 +1,6 @@
 import { games, quickStartBuckets } from '@/games/registry/game-registry'
 
 interface HeroProps {
-  hidden: boolean
   message: string
   onQuickStart: (min: number, max: number) => void
 }
@@ -13,36 +12,34 @@ const buckets = quickStartBuckets
   }))
   .filter((b) => b.count > 0)
 
-export function Hero({ hidden, message, onQuickStart }: HeroProps) {
+export function Hero({ message, onQuickStart }: HeroProps) {
   return (
-    <section className="hero pre" id="top" hidden={hidden}>
-      <div>
-        <h1>How long have you got?</h1>
-        <p className="lead">{'Pick a length and we\u2019ll open a game that fits. No account, no setup.'}</p>
-        <div className="times">
-          {buckets.map((b) => (
-            <button
-              key={b.minutes}
-              type="button"
-              className="cut qs"
-              aria-label={`${b.title}, ${b.range.charAt(0).toLowerCase()}${b.range.slice(1)}`}
-              onClick={() => onQuickStart(b.min, b.max)}
-            >
-              <span className="in">
-                <b>
-                  {b.minutes}
-                  <i>min</i>
-                </b>
-                <strong>{b.title}</strong>
-                <small>{b.range}</small>
-              </span>
-            </button>
-          ))}
-        </div>
-        <p className="msg" aria-hidden="true">
-          {message}
-        </p>
+    <div className="hero-main">
+      <h1 id="void-title">How long have you got?</h1>
+      <p className="lead">{'Pick a length and we\u2019ll open a game that fits. No account, no setup.'}</p>
+      <div className="times">
+        {buckets.map((b) => (
+          <button
+            key={b.minutes}
+            type="button"
+            className="cut qs"
+            aria-label={`${b.title}, ${b.range.charAt(0).toLowerCase()}${b.range.slice(1)}`}
+            onClick={() => onQuickStart(b.min, b.max)}
+          >
+            <span className="in">
+              <b>
+                {b.minutes}
+                <i>min</i>
+              </b>
+              <strong>{b.title}</strong>
+              <small>{b.range}</small>
+            </span>
+          </button>
+        ))}
       </div>
-    </section>
+      <p className="msg" aria-hidden="true">
+        {message}
+      </p>
+    </div>
   )
 }

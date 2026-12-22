@@ -10,4 +10,5 @@ export interface GameDefinition {
   mins: number
   ai: boolean
   art: GameArt
+  daily?: boolean
 }

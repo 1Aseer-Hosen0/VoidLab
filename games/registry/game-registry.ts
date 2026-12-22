@@ -5,9 +5,9 @@ export const games: GameDefinition[] = [
   { slug: 'verbal-memory', name: 'Verbal Memory', genre: 'Word', desc: 'Seen it, or is it new? Three wrong calls end the run.', mins: 3, ai: false, art: 'verbal' },
   { slug: 'number-memory', name: 'Number Memory', genre: 'Logic', desc: 'Hold the digits, then type them back. One mistake ends the run.', mins: 3, ai: false, art: 'number' },
   { slug: 'blackjack', name: 'Blackjack', genre: 'Card', desc: 'Beat the dealer without going over. Chips carry between rounds.', mins: 10, ai: true, art: 'twentyone' },
-  { slug: 'wordle', name: 'Wordle', genre: 'Word', desc: 'Guess the hidden five-letter word in six tries. One daily puzzle, plus unlimited practice.', mins: 3, ai: false, art: 'wordle' },
+  { slug: 'wordle', name: 'Wordle', genre: 'Word', desc: 'Guess the hidden five-letter word in six tries. One daily puzzle, plus unlimited practice.', mins: 3, ai: false, art: 'wordle', daily: true },
   { slug: 'visual-memory', name: 'Visual Memory', genre: 'Logic', desc: 'Squares flash, then the board goes dark. Tap the ones you saw before three misses cost a life.', mins: 3, ai: false, art: 'visual' },
-  { slug: 'sudoku', name: 'Sudoku', genre: 'Puzzle', desc: 'Fill the grid so every row, column and box holds 1 to 9. A fresh daily puzzle, plus six practice levels.', mins: 8, ai: false, art: 'sudoku' },
+  { slug: 'sudoku', name: 'Sudoku', genre: 'Puzzle', desc: 'Fill the grid so every row, column and box holds 1 to 9. A fresh daily puzzle, plus six practice levels.', mins: 8, ai: false, art: 'sudoku', daily: true },
 ]
 
 export const gamesBySlug: Record<string, GameDefinition> = Object.fromEntries(games.map((g) => [g.slug, g]))
