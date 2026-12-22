@@ -34,6 +34,7 @@ const dayNumber = (d: Date): number =>
 
 const WORDLE_KEY = 'voidlab:wordle'
 const SUDOKU_KEY = 'voidlab:sudoku'
+const MINESWEEPER_KEY = 'voidlab:minesweeper'
 const SUDOKU_DAILY_LEVELS = ['master', 'easy', 'medium', 'medium', 'hard', 'hard', 'expert'] as const
 const SUDOKU_LEVEL_NAMES: Record<string, string> = {
   easy: 'Easy',
@@ -42,6 +43,12 @@ const SUDOKU_LEVEL_NAMES: Record<string, string> = {
   expert: 'Expert',
   master: 'Master',
   extreme: 'Extreme',
+}
+const MINESWEEPER_DAILY_LEVELS = ['hard', 'easy', 'easy', 'medium', 'medium', 'medium', 'hard'] as const
+const MINESWEEPER_LEVELS: Record<string, { name: string; cells: number; mines: number }> = {
+  easy: { name: 'Easy', cells: 81, mines: 10 },
+  medium: { name: 'Medium', cells: 256, mines: 40 },
+  hard: { name: 'Hard', cells: 480, mines: 99 },
 }
 
 const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
@@ -130,12 +137,41 @@ function readSudoku(save: Record<string, unknown> | null, day: number, now: Date
   return { state: 'play', label, detail: filled === null ? 'In progress' : `${filled}/81 filled`, streak, best }
 }
 
+function readMinesweeper(save: Record<string, unknown> | null, day: number, now: Date): DailyProgress {
+  const daily = todayDaily(save, day)
+  const fallbackLevel = MINESWEEPER_DAILY_LEVELS[now.getDay()] ?? 'easy'
+  const level = daily && typeof daily.level === 'string' && daily.level in MINESWEEPER_LEVELS ? daily.level : fallbackLevel
+  const cfg = MINESWEEPER_LEVELS[level]
+  const label = `Daily #${day + 1} · ${cfg.name}`
+  const { streak, best } = readStreak(save?.stats, day)
+  const untouched = 'One board for everyone'
+  if (!daily) return { state: 'new', label, detail: untouched, streak, best }
+
+  const raw = daily.st
+  const st: number[] | null =
+    Array.isArray(raw) && raw.length === cfg.cells && raw.every((x) => x === 0 || x === 1 || x === 2)
+      ? (raw as number[])
+      : null
+  if (daily.status === 'won' && st) {
+    const secs = isCount(daily.secs) ? daily.secs : 0
+    return { state: 'won', label, detail: `Cleared in ${fmtTime(secs)}`, streak, best }
+  }
+  if (daily.status === 'lost') return { state: 'lost', label, detail: 'Hit a mine', streak, best }
+  if (daily.status === 'play' && daily.started === true && st) {
+    const opened = st.filter((x) => x === 1).length
+    const safe = cfg.cells - cfg.mines
+    return { state: 'play', label, detail: `${opened}/${safe} safe squares open`, streak, best }
+  }
+  return { state: 'new', label, detail: untouched, streak, best }
+}
+
 export function readDailyStatuses(now: Date): DailyStatus[] {
   const day = dayNumber(now)
   return dailyGames.map((g) => {
     let progress: DailyProgress
     if (g.slug === 'wordle') progress = readWordle(parseSave(readRaw(WORDLE_KEY)), day)
     else if (g.slug === 'sudoku') progress = readSudoku(parseSave(readRaw(SUDOKU_KEY)), day, now)
+    else if (g.slug === 'minesweeper') progress = readMinesweeper(parseSave(readRaw(MINESWEEPER_KEY)), day, now)
     else progress = { state: 'new', label: `Daily #${day + 1}`, detail: '', streak: 0, best: 0 }
     return { slug: g.slug, ...progress }
   })

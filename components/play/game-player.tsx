@@ -13,6 +13,7 @@ const playable: Record<PlayableSlug, ComponentType> = {
   wordle: dynamic(() => import('./wordle-game').then((m) => m.WordleGame)),
   'visual-memory': dynamic(() => import('./visual-memory-game').then((m) => m.VisualMemoryGame)),
   sudoku: dynamic(() => import('./sudoku-game').then((m) => m.SudokuGame)),
+  minesweeper: dynamic(() => import('./minesweeper-game').then((m) => m.MinesweeperGame)),
 }
 
 export function GamePlayer({ slug }: { slug: string }) {

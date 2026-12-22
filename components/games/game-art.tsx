@@ -71,6 +71,22 @@ const artwork: Record<GameArtKind, () => ReactNode> = {
       if ((i === 2 && j === 2) || (i === 5 && j === 5) || (i === 7 && j === 1)) return 3
       return (i * 3 + j * 2 + ((i * j) % 3)) % 5 === 0 ? 2 : 1
     }),
+  minesweeper: () => (
+    <>
+      {[0, 1, 2, 3, 4, 5, 6, 7].map((n) => {
+        const i = n % 4
+        const j = (n / 4) | 0
+        const k = i === 1 && j === 1 ? 3 : (i + j) % 3 === 0 ? 2 : 1
+        return <rect key={n} x={18 + i * 13.4} y={24 + j * 13.4} width={11} height={11} className={`k${k}`} />
+      })}
+      <circle cx="92" cy="36" r="10" className="k3" />
+      <path
+        d="M92 17v9M92 46v9M73 36h9M102 36h9M78.6 22.6l5.6 5.6M99.8 43.8l5.6 5.6M105.4 22.6l-5.6 5.6M84.2 43.8l-5.6 5.6"
+        className="k1"
+        strokeWidth="2.4"
+      />
+    </>
+  ),
 }
 
 export function GameArt({ kind }: { kind: GameArtKind }) {

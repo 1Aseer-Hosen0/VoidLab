@@ -1,6 +1,6 @@
 export type GameGenre = 'Puzzle' | 'Word' | 'Logic' | 'Card'
 
-export type GameArt = 'merge' | 'verbal' | 'number' | 'twentyone' | 'wordle' | 'visual' | 'sudoku'
+export type GameArt = 'merge' | 'verbal' | 'number' | 'twentyone' | 'wordle' | 'visual' | 'sudoku' | 'minesweeper'
 
 export interface GameDefinition {
   slug: string

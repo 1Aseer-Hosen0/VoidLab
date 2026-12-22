@@ -8,6 +8,7 @@ export const games: GameDefinition[] = [
   { slug: 'wordle', name: 'Wordle', genre: 'Word', desc: 'Guess the hidden five-letter word in six tries. One daily puzzle, plus unlimited practice.', mins: 3, ai: false, art: 'wordle', daily: true },
   { slug: 'visual-memory', name: 'Visual Memory', genre: 'Logic', desc: 'Squares flash, then the board goes dark. Tap the ones you saw before three misses cost a life.', mins: 3, ai: false, art: 'visual' },
   { slug: 'sudoku', name: 'Sudoku', genre: 'Puzzle', desc: 'Fill the grid so every row, column and box holds 1 to 9. A fresh daily puzzle, plus six practice levels.', mins: 8, ai: false, art: 'sudoku', daily: true },
+  { slug: 'minesweeper', name: 'Minesweeper', genre: 'Puzzle', desc: 'Open every safe square without hitting a mine. A fresh daily board, plus three practice levels.', mins: 5, ai: false, art: 'minesweeper', daily: true },
 ]
 
 export const gamesBySlug: Record<string, GameDefinition> = Object.fromEntries(games.map((g) => [g.slug, g]))
