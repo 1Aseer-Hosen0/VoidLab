@@ -24,6 +24,8 @@ export type IconName =
   | 'plus'
   | 'flag'
   | 'mine'
+  | 'left'
+  | 'right'
 
 export function IconSprite() {
   return (
@@ -54,6 +56,8 @@ export function IconSprite() {
         <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
         <symbol id="i-flag" viewBox="0 0 24 24"><path fill="currentColor" d="M6 3v18M6 4h12l-4 4.5L18 13H6z" /></symbol>
         <symbol id="i-mine" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="currentColor" /><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3" /></symbol>
+        <symbol id="i-left" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2-5M5 3v5h5" /></symbol>
+        <symbol id="i-right" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-5M19 3v5h-5" /></symbol>
       </defs>
     </svg>
   )

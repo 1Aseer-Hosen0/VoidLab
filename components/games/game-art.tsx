@@ -96,6 +96,35 @@ const artwork: Record<GameArtKind, () => ReactNode> = {
       <rect x="94" y="45" width="8" height="8" transform="rotate(45 98 49)" className="k2" />
     </>
   ),
+  // A 7 by 6 grid with discs stacked from the bottom and a diagonal four for the player.
+  dropfour: () => {
+    const stacks = [
+      [1],
+      [2, 1],
+      [2, 2, 1],
+      [1, 2, 2, 1],
+      [2, 1],
+      [1, 2, 2],
+      [2, 2],
+    ]
+    const out: ReactNode[] = []
+    for (let i = 0; i < 7; i++) {
+      for (let j = 0; j < 6; j++) {
+        const disc = stacks[i][5 - j]
+        const k = disc === 1 ? 3 : disc === 2 ? 2 : 1
+        out.push(
+          <circle
+            key={`${i}-${j}`}
+            cx={33.4 + 3.8 + i * 7.6}
+            cy={13.2 + 3.8 + j * 7.6}
+            r={disc ? 2.9 : 2.5}
+            className={`k${k}`}
+          />,
+        )
+      }
+    }
+    return <>{out}</>
+  },
 }
 
 export function GameArt({ kind }: { kind: GameArtKind }) {

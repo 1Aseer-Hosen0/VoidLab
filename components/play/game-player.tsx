@@ -15,6 +15,7 @@ const playable: Record<PlayableSlug, ComponentType> = {
   sudoku: dynamic(() => import('./sudoku-game').then((m) => m.SudokuGame)),
   minesweeper: dynamic(() => import('./minesweeper-game').then((m) => m.MinesweeperGame)),
   signal: dynamic(() => import('./signal-game').then((m) => m.SignalGame)),
+  dropfour: dynamic(() => import('./dropfour-game').then((m) => m.DropFourGame)),
 }
 
 export function GamePlayer({ slug }: { slug: string }) {

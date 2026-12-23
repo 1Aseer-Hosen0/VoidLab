@@ -36,6 +36,7 @@ const WORDLE_KEY = 'voidlab:wordle'
 const SUDOKU_KEY = 'voidlab:sudoku'
 const MINESWEEPER_KEY = 'voidlab:minesweeper'
 const SIGNAL_KEY = 'voidlab:signal'
+const DROPFOUR_KEY = 'voidlab:dropfour'
 const SUDOKU_DAILY_LEVELS = ['master', 'easy', 'medium', 'medium', 'hard', 'hard', 'expert'] as const
 const SUDOKU_LEVEL_NAMES: Record<string, string> = {
   easy: 'Easy',
@@ -196,6 +197,32 @@ function readSignal(save: Record<string, unknown> | null, day: number, now: Date
   return { state: 'new', label, detail: untouched, streak, best }
 }
 
+function readDropFour(save: Record<string, unknown> | null, day: number): DailyProgress {
+  const label = `Daily #${day + 1}`
+  const { streak, best } = readStreak(save?.stats, day)
+  const daily = save?.daily
+  const today = isRecord(daily) && daily.day === day ? daily : null
+  const untouched = 'Force a win in three moves'
+  if (!today) return { state: 'new', label, detail: untouched, streak, best }
+
+  if (today.status === 'solved') return { state: 'won', label, detail: 'Solved in three moves', streak, best }
+  if (today.status === 'failed') return { state: 'lost', label, detail: 'The win slipped away', streak, best }
+  if (today.status !== 'play') return { state: 'new', label, detail: untouched, streak, best }
+
+  const moves = Array.isArray(today.moves)
+    ? today.moves.filter((m) => typeof m === 'number' && Number.isInteger(m) && m >= 0 && m < 7).length
+    : 0
+  const turns = Math.ceil(Math.min(moves, 6) / 2)
+  if (turns > 0) return { state: 'play', label, detail: `${turns} of 3 moves`, streak, best }
+
+  // A retry keeps the attempt count going, and a hint counts as one extra attempt.
+  const attempts = isCount(today.attempts) && today.attempts > 0 ? today.attempts : 1
+  const hints = isCount(today.hints) ? today.hints : 0
+  const used = attempts + (hints > 0 ? 1 : 0)
+  if (used > 1) return { state: 'play', label, detail: `Attempt ${used}`, streak, best }
+  return { state: 'new', label, detail: untouched, streak, best }
+}
+
 export function readDailyStatuses(now: Date): DailyStatus[] {
   const day = dayNumber(now)
   return dailyGames.map((g) => {
@@ -204,6 +231,7 @@ export function readDailyStatuses(now: Date): DailyStatus[] {
     else if (g.slug === 'sudoku') progress = readSudoku(parseSave(readRaw(SUDOKU_KEY)), day, now)
     else if (g.slug === 'minesweeper') progress = readMinesweeper(parseSave(readRaw(MINESWEEPER_KEY)), day, now)
     else if (g.slug === 'signal') progress = readSignal(parseSave(readRaw(SIGNAL_KEY)), day, now)
+    else if (g.slug === 'dropfour') progress = readDropFour(parseSave(readRaw(DROPFOUR_KEY)), day)
     else progress = { state: 'new', label: `Daily #${day + 1}`, detail: '', streak: 0, best: 0 }
     return { slug: g.slug, ...progress }
   })

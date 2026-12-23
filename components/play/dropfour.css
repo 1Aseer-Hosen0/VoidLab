@@ -1,0 +1,142 @@
+/* Drop Four. Everything is scoped under .df-page (dialogs under .df-dlg) so the rest of the platform is untouched. */
+.gp.df-page{height:100dvh;overflow:hidden}
+.gp.df-page .top{height:56px}
+.df-page .hb{display:flex;align-items:center;gap:8px}
+.df-page .ic{display:grid;place-items:center;width:40px;height:40px;padding:0;color:var(--tx2);border:1px solid var(--line);transition:color .15s,border-color .15s}
+.df-page .ic:hover{color:var(--tx);border-color:var(--acc)}
+.df-page .hb .back{margin-left:8px}
+.df-page .btn{justify-content:center}
+
+/* stage: board left, panel right */
+.gp .df-stage{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:minmax(0,1fr);grid-template-areas:"bw panel";column-gap:32px;width:min(100%,1120px);margin:0 auto;padding:12px 24px 16px}
+.df-bw{grid-area:bw;container-type:size;min-width:0;min-height:0;display:grid;place-items:center}
+.df-panel{grid-area:panel;display:grid;align-content:center;gap:10px;min-height:0}
+.df-panel h1{font:italic 700 40px/1 var(--fd)}
+.df-lead{color:var(--tx2);font-size:14px;min-height:2.8em}
+
+/* board */
+.df-board{--w:7;--h:6;display:grid;grid-template-columns:repeat(var(--w),1fr);width:min(100cqw,calc(100cqh * var(--w) / var(--h)),700px);aspect-ratio:var(--w)/var(--h);padding:6px;background:var(--s2);border:1px solid var(--line)}
+.df-col{display:flex;flex-direction:column-reverse;min-width:0;padding:0;touch-action:manipulation}
+.df-col:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.df-col:disabled{opacity:1;cursor:default}
+.df-col.tip{background:var(--accs)}
+.df-cell{position:relative;flex:1;min-height:0}
+.df-cell::before{content:"";position:absolute;inset:9%;border-radius:50%;background:var(--bg)}
+.df-cell.p1::before{background:var(--acc)}
+.df-cell.p2::before{background:radial-gradient(circle,var(--bg) 0 30%,var(--tx) 32%)}
+.df-cell.last::after{content:"";position:absolute;left:45%;top:45%;width:10%;height:10%;background:var(--tx2);z-index:1}
+.df-cell.p1.last::after{background:var(--bg)}
+.df-board.yours .df-col:hover:not(:disabled) .df-cell.land::before,.df-board.yours .df-col:focus-visible .df-cell.land::before{border:3px dashed var(--acc)}
+/* Two identical keyframes alternate so a disc that falls again (back-to-back turns) replays the drop. */
+.df-cell.fall.f0::before{animation:df-fall-a .36s cubic-bezier(.45,0,.85,.55)}
+.df-cell.fall.f1::before{animation:df-fall-b .36s cubic-bezier(.45,0,.85,.55)}
+.df-cell.hit::before{box-shadow:0 0 0 4px var(--tx);animation:df-beat .6s ease-in-out 4 alternate}
+.df-cell.p2.hit::before{box-shadow:0 0 0 4px var(--acc)}
+@keyframes df-fall-a{from{translate:0 calc(var(--n) * -122%)}}
+@keyframes df-fall-b{from{translate:0 calc(var(--n) * -122%)}}
+@keyframes df-beat{to{scale:1.1}}
+
+/* panel controls */
+.df-bar,.df-opts{display:grid;gap:8px;min-width:0}
+.df-seg{display:flex;width:100%}
+.df-seg button{flex:1;min-width:0;height:36px;padding:0 6px;border:1px solid var(--line);color:var(--tx2);font-weight:500;font-size:14px;transition:color .15s,background .15s}
+.df-seg button+button{border-left:0}
+.df-seg button:hover:not(:disabled){color:var(--tx)}
+.df-seg [aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+.df-turn{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--s1);border:1px solid var(--line)}
+.df-turn>div{min-width:0}
+.df-turn b{display:block;font:italic 700 20px/1.2 var(--fd)}
+.df-turn small{color:var(--tx2);font-size:12px}
+.df-disc{display:block;flex:none;width:26px;height:26px;border-radius:50%;background:var(--acc)}
+.df-disc.cpu{background:radial-gradient(circle,var(--s1) 0 34%,var(--tx) 36%)}
+.df-tools{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.df-tool{display:grid;place-items:center;align-content:center;gap:2px;min-height:52px;padding:0 4px;background:var(--s2);border:1px solid var(--line);font-size:12px;color:var(--tx2);transition:border-color .15s,color .15s}
+.df-tool .i{width:20px;height:20px}
+.df-tool:hover:not(:disabled){border-color:var(--acc);color:var(--tx)}
+.df-tool:disabled{opacity:.4;cursor:not-allowed}
+.df-legend{display:flex;gap:18px;color:var(--tx2);font-size:13px}
+.df-legend span{display:flex;align-items:center;gap:8px}
+.df-legend .df-disc{width:18px;height:18px}
+
+/* toast + screen-reader status */
+.df-page .toast{position:fixed;left:50%;top:68px;z-index:50;width:max-content;max-width:min(92vw,520px);translate:-50% -8px;padding:10px 16px;background:var(--tx);color:var(--bg);font-weight:600;font-size:14px;text-align:center;opacity:0;pointer-events:none;transition:opacity .15s,translate .15s}
+.df-page .toast.on{opacity:1;translate:-50% 0}
+.df-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* dialogs */
+.df-dlg{--c0:20px;margin:auto;width:min(460px,calc(100vw - 24px));max-width:none;max-height:none;padding:0;border:0;background:transparent;color:var(--tx);overflow:visible}
+.df-dlg:not([open]){display:none}
+.df-dlg::backdrop{background:rgba(0,0,0,.72)}
+.df-dlg .in{max-height:calc(100dvh - 24px);overflow:auto;padding:24px}
+.df-dlg h2{font:italic 700 26px/1.1 var(--fd);margin-bottom:14px}
+.df-dlg p{color:var(--tx2);margin-bottom:10px}
+.df-dlg p b,.df-dlg li b{color:var(--tx)}
+.df-dlg ul{display:grid;gap:6px;padding-left:20px;color:var(--tx2);margin-bottom:12px;list-style:disc}
+.df-dlg .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.df-dlg .btns .btn{flex:1 1 auto;min-width:130px;padding:0 14px}
+.df-dlg .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:12px 0 16px}
+.df-dlg .nums.df-nums4{grid-template-columns:repeat(4,1fr)}
+.df-dlg .nums div{padding:10px 8px;background:var(--s1);text-align:center}
+.df-dlg .nums b{display:block;font:italic 700 24px/1.1 var(--fd);font-variant-numeric:tabular-nums}
+.df-dlg .nums small{color:var(--tx2);font-size:12px}
+.df-dlg .df-bt{display:grid;width:100%;font-variant-numeric:tabular-nums}
+.df-dlg .df-bt thead,.df-dlg .df-bt tbody{display:contents}
+.df-dlg .df-bt tr{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,56px);gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);color:var(--tx2)}
+.df-dlg .df-bt th,.df-dlg .df-bt td{padding:0;font-weight:400;text-align:left}
+.df-dlg .df-bt thead th{color:var(--tx3);font-size:12px}
+.df-dlg .df-bt td,.df-dlg .df-bt thead th:not(:first-child){text-align:right}
+.df-dlg .df-bt td{color:var(--tx);font-weight:600}
+.df-dlg .df-bt-note{margin-top:12px}
+
+@media(max-width:900px){
+  .gp.df-page .top{height:52px;padding:0 12px}
+  .df-page .top img{height:18px}
+  .df-page .hb{gap:6px}
+  .df-page .ic{width:36px;height:36px}
+  .df-page .hb .back{position:relative;display:grid;place-items:center;flex:none;width:36px;height:36px;margin-left:2px;border:1px solid var(--line);color:var(--tx2);transition:color .15s,border-color .15s}
+  .df-page .hb .back:hover{color:var(--tx);border-color:var(--acc)}
+  .df-page .hb .back span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .df-page .hb .back::before{content:"←";font-size:18px;line-height:1}
+  .gp .df-stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-areas:"bar" "opts" "turn" "board" "tools";gap:7px;padding:8px 10px 10px}
+  .df-panel{display:contents}
+  .df-bw{grid-area:board}
+  .df-bar{grid-area:bar}
+  .df-opts{grid-area:opts}
+  .df-turn{grid-area:turn;padding:6px 12px}
+  .df-tools{grid-area:tools;gap:5px}
+  .df-panel h1,.df-lead,.df-legend,.df-turn:not(.daily) small{display:none}
+  .df-seg button{height:32px}
+  .df-tool{min-height:46px;font-size:11px}
+  .df-board{padding:3px}
+  .df-page .toast{top:60px}
+}
+@media(max-width:900px) and (max-height:520px) and (orientation:landscape){
+  .gp .df-stage{grid-template-columns:minmax(0,1fr) 258px;grid-template-rows:minmax(0,1fr);grid-template-areas:"board panel";column-gap:14px;row-gap:0;padding:6px 12px 8px}
+  .df-bw{grid-area:board}
+  .df-panel{display:grid;grid-area:panel;align-content:center;gap:6px}
+  .df-bar,.df-opts,.df-turn,.df-tools{grid-area:auto}
+  .df-tools{gap:4px}
+  .df-seg button{height:28px;font-size:12px}
+  .df-turn{padding:5px 10px;gap:10px}
+  .df-turn b{font-size:17px}
+  .df-tool{min-height:40px;padding:0 2px;font-size:10px}
+  .df-tool .i{width:16px;height:16px}
+}
+/* Short desktop windows in landscape (wide phones rotated): tighten the panel so it never spills out of the viewport. */
+@media(min-width:901px) and (max-height:520px) and (orientation:landscape){
+  .gp .df-stage{padding:6px 24px 8px}
+  .df-panel{gap:6px}
+  .df-panel h1{font-size:30px}
+  .df-lead{min-height:0}
+  .df-seg button{height:32px}
+  .df-turn{padding:6px 12px}
+  .df-turn b{font-size:18px}
+  .df-tool{min-height:44px}
+}
+@media(max-width:360px){
+  .gp.df-page .top{padding:0 10px}
+  .df-page .top img{height:16px}
+  .df-page .hb{gap:5px}
+  .df-page .ic,.df-page .hb .back{width:34px;height:34px}
+  .gp .df-stage{padding:8px}
+}
