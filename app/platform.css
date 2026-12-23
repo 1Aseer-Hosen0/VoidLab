@@ -59,7 +59,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:68px mi
 .daily .in{display:flex;flex-direction:column;gap:14px;padding:22px}
 .daily h2{font:italic 700 26px/1.05 var(--fd)}
 .daily p{color:var(--tx2);font-size:14px}
-.dmini{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+.dmini{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
 .dmini li{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:10px 12px;background:var(--s2);border:1px solid var(--line);font-size:14px}
 .dmini-name{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600}
 .dft{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:auto}

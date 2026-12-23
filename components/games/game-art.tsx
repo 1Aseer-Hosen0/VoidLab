@@ -87,6 +87,15 @@ const artwork: Record<GameArtKind, () => ReactNode> = {
       />
     </>
   ),
+  signal: () => (
+    <>
+      <path d="M10 54h32V24h44" className="k1" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M36 60l12-12M36 18l12 12" className="k1" strokeWidth="2.6" strokeLinecap="round" />
+      <rect x="80" y="19" width="10" height="10" transform="rotate(45 85 24)" className="k3" />
+      <rect x="62" y="47" width="11" height="11" className="k2" />
+      <rect x="94" y="45" width="8" height="8" transform="rotate(45 98 49)" className="k2" />
+    </>
+  ),
 }
 
 export function GameArt({ kind }: { kind: GameArtKind }) {
