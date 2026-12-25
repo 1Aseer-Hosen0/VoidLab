@@ -150,7 +150,7 @@ export function PlatformShell({ active, search, children }: PlatformShellProps) 
             <div className="wrap">{children({ message, announce, openGame })}</div>
           </div>
         </main>
-        <ProfilePanel open={drawerOpen} onClose={() => setDrawer(false)} closeRef={closeRef} />
+        <ProfilePanel active={active} open={drawerOpen} onClose={() => setDrawer(false)} closeRef={closeRef} />
         <div className="scrim" hidden={!drawerOpen} onClick={() => setDrawer(false)} aria-hidden="true" />
       </div>
       <p className="sr" role="status" aria-live="polite">

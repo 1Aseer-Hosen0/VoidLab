@@ -1,16 +1,16 @@
 import Link from 'next/link'
 import { Icon, type IconName } from '@/components/shared/icons'
 
-export type PlatformSection = 'void' | 'day-up' | 'lab'
+export type PlatformSection = 'void' | 'day-up' | 'lab' | 'stats'
 
 const links: { id: PlatformSection; label: string; href: string; icon: IconName }[] = [
   { id: 'void', label: 'Void', href: '/', icon: 'void' },
   { id: 'day-up', label: 'Day Up', href: '/day-up', icon: 'sun' },
   { id: 'lab', label: 'Lab', href: '/lab', icon: 'grid' },
+  { id: 'stats', label: 'Stats', href: '/stats', icon: 'chart' },
 ]
 
 const soon: { label: string; icon: IconName }[] = [
-  { label: 'Stats', icon: 'chart' },
   { label: 'Settings', icon: 'set' },
 ]
 

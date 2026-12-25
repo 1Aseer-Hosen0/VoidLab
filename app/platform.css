@@ -152,6 +152,19 @@ main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:68px mi
 .who b{display:block;font-size:17px;font-weight:600}
 .who small,.note{color:var(--tx2);font-size:13px}
 .me h3{margin-bottom:10px;font-size:15px;font-weight:600;color:var(--tx2)}
+.me-sec{display:grid;gap:14px}
+.me-stats{display:grid;gap:14px}
+.me-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.me-grid>div{display:flex;flex-direction:column-reverse;gap:2px;padding:10px 12px;background:var(--s1);border:1px solid var(--line)}
+.me-grid dt{color:var(--tx2);font-size:12px}
+.me-grid dd{font:italic 700 22px/1 var(--fd);font-variant-numeric:tabular-nums}
+.me-grid dd.me-acc{color:var(--acc)}
+.me-bests{list-style:none;padding:0;display:grid;gap:2px}
+.me-bests li{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.me-bests li:last-child{border-bottom:0}
+.me-bests span{color:var(--tx2)}
+.me-bests b{font-weight:600;font-variant-numeric:tabular-nums}
+.me-link{width:100%;justify-content:center;height:40px;font-size:14px}
 .note{margin-top:auto}
 .scrim{position:fixed;inset:0;z-index:20;background:#000a}
 
