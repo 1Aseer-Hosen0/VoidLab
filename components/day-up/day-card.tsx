@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import type { GameDefinition } from '@/games/registry/game-types'
 import { gameHref } from '@/games/registry/game-registry'
 import { GameArt } from '@/components/games/game-art'
@@ -36,10 +37,10 @@ export function DayCard({ game, status }: { game: GameDefinition; status: DailyS
                 <small>best</small>
               </span>
             </div>
-            <a className={`btn${primary ? ' pri' : ''}`} href={gameHref(game.slug)} target="_blank" rel="noopener">
+            <Link className={`btn${primary ? ' pri' : ''}`} href={gameHref(game.slug)}>
               <Icon name="play" />
               {action}
-            </a>
+            </Link>
           </div>
         </div>
       </div>

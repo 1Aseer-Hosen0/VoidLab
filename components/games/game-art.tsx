@@ -125,6 +125,38 @@ const artwork: Record<GameArtKind, () => ReactNode> = {
     }
     return <>{out}</>
   },
+  // A small level: walls, a plate, a lime you, trailing echo rings, a barred door and the exit.
+  echo: () => {
+    const x = (i: number) => 23.5 + i * 15
+    const y = (j: number) => 14.5 + j * 15
+    const out: ReactNode[] = []
+    for (let j = 0; j < 3; j++) {
+      for (let i = 0; i < 5; i++) out.push(<rect key={`f${i}-${j}`} x={x(i)} y={y(j)} width="13" height="13" className="k1" opacity=".4" />)
+    }
+    for (const [i, j] of [
+      [0, 0],
+      [1, 0],
+      [0, 1],
+    ] as const) {
+      out.push(<rect key={`w${i}-${j}`} x={x(i)} y={y(j)} width="13" height="13" className="k2" />)
+    }
+    return (
+      <>
+        {out}
+        <circle cx={x(2) + 6.5} cy={y(2) + 6.5} r="4" className="k1" strokeWidth="1.4" />
+        <path
+          d="M43 31.5H47L49.5 34V40.5H43L40.5 38V34Z"
+          className="k3"
+        />
+        <circle cx={x(2) + 6.5} cy={y(1) + 6.5} r="5" className="k1" strokeWidth="1.8" strokeDasharray="2.6 2.4" />
+        <circle cx={x(3) + 6.5} cy={y(1) + 6.5} r="5" className="k1" strokeWidth="1.8" strokeDasharray="2.6 2.4" opacity=".55" />
+        <path d="M85.5 29.5v13M89.2 29.5v13M92.9 29.5v13" className="k1" strokeWidth="2.4" />
+        <rect x={x(4)} y={y(0)} width="13" height="13" className="k3" />
+        <rect x={x(4) + 3} y={y(0) + 3} width="7" height="7" fill="var(--s2)" />
+        <rect x={x(4) + 4.2} y={y(0) + 4.2} width="4.6" height="4.6" className="k3" transform={`rotate(45 ${x(4) + 6.5} ${y(0) + 6.5})`} />
+      </>
+    )
+  },
 }
 
 export function GameArt({ kind }: { kind: GameArtKind }) {

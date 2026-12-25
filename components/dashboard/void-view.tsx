@@ -1,6 +1,6 @@
 'use client'
 
-import { openPick, PlatformShell } from '@/components/layout/platform-shell'
+import { PlatformShell } from '@/components/layout/platform-shell'
 import { games } from '@/games/registry/game-registry'
 import { useDailyStatus } from '@/components/day-up/use-daily-status'
 import { Hero } from './hero'
@@ -11,12 +11,12 @@ export function VoidView() {
 
   return (
     <PlatformShell active="void">
-      {({ message, announce }) => (
+      {({ message, announce, openGame }) => (
         <section className="hero pre" id="top" aria-labelledby="void-title">
           <Hero
             message={message}
             onQuickStart={(min, max) => {
-              const msg = openPick(games.filter((g) => g.mins >= min && g.mins <= max))
+              const msg = openGame(games.filter((g) => g.mins >= min && g.mins <= max))
               if (msg) announce(msg)
             }}
           />

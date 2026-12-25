@@ -18,6 +18,7 @@ export interface ShellSearch {
 export interface ShellTools {
   message: string
   announce: (message: string) => void
+  openGame: (pool: GameDefinition[]) => string | null
 }
 
 interface PlatformShellProps {
@@ -26,11 +27,13 @@ interface PlatformShellProps {
   children: (tools: ShellTools) => ReactNode
 }
 
-export function openPick(pool: GameDefinition[]) {
+export function openPick(pool: GameDefinition[], navigate?: (href: string) => void) {
   if (!pool.length) return null
   const g = pool[(Math.random() * pool.length) | 0]
-  window.open(gameHref(g.slug), '_blank', 'noopener')
-  return `Opened ${g.name} in a new tab. Not feeling it? Press again for another.`
+  const href = gameHref(g.slug)
+  if (navigate) navigate(href)
+  else window.location.assign(href)
+  return `Opening ${g.name}…`
 }
 
 function isTypingTarget(el: Element | null) {
@@ -56,8 +59,10 @@ export function PlatformShell({ active, search, children }: PlatformShellProps) 
 
   const announce = (text: string) => setMessage(text)
 
+  const openGame = (pool: GameDefinition[]) => openPick(pool, (href) => router.push(href))
+
   const surprise = () => {
-    const msg = openPick(games)
+    const msg = openGame(games)
     if (msg) announce(msg)
   }
 
@@ -142,7 +147,7 @@ export function PlatformShell({ active, search, children }: PlatformShellProps) 
             avatarRef={avatarRef}
           />
           <div className="scroll" tabIndex={-1}>
-            <div className="wrap">{children({ message, announce })}</div>
+            <div className="wrap">{children({ message, announce, openGame })}</div>
           </div>
         </main>
         <ProfilePanel open={drawerOpen} onClose={() => setDrawer(false)} closeRef={closeRef} />

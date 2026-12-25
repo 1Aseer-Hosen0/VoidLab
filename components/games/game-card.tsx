@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import type { GameDefinition } from '@/games/registry/game-types'
 import { gameHref } from '@/games/registry/game-registry'
 import { Icon } from '@/components/shared/icons'
@@ -5,7 +6,7 @@ import { GameArt } from './game-art'
 
 export function GameCard({ game }: { game: GameDefinition }) {
   return (
-    <a className="cut card" href={gameHref(game.slug)} target="_blank" rel="noopener">
+    <Link className="cut card" href={gameHref(game.slug)}>
       <span className="in">
         <span className="artw">
           <GameArt kind={game.art} />
@@ -27,6 +28,6 @@ export function GameCard({ game }: { game: GameDefinition }) {
           </span>
         </span>
       </span>
-    </a>
+    </Link>
   )
 }

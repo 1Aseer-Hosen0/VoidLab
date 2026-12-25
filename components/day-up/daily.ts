@@ -37,6 +37,7 @@ const SUDOKU_KEY = 'voidlab:sudoku'
 const MINESWEEPER_KEY = 'voidlab:minesweeper'
 const SIGNAL_KEY = 'voidlab:signal'
 const DROPFOUR_KEY = 'voidlab:dropfour'
+const ECHO_KEY = 'voidlab:echo'
 const SUDOKU_DAILY_LEVELS = ['master', 'easy', 'medium', 'medium', 'hard', 'hard', 'expert'] as const
 const SUDOKU_LEVEL_NAMES: Record<string, string> = {
   easy: 'Easy',
@@ -197,6 +198,38 @@ function readSignal(save: Record<string, unknown> | null, day: number, now: Date
   return { state: 'new', label, detail: untouched, streak, best }
 }
 
+// Echo keeps its streak at the top level of the save instead of under stats.daily.
+function readEchoStreak(stats: unknown, day: number) {
+  if (!isRecord(stats)) return { streak: 0, best: 0 }
+  const { streak, best, lastWin } = stats
+  if (!isCount(streak) || !isCount(best) || !(lastWin === null || isCount(lastWin))) return { streak: 0, best: 0 }
+  return { streak: lastWin !== null && lastWin < day - 1 ? 0 : streak, best }
+}
+
+function readEcho(save: Record<string, unknown> | null, day: number): DailyProgress {
+  const label = `Daily #${day + 1}`
+  const { streak, best } = readEchoStreak(save?.stats, day)
+  const daily = save?.daily
+  const today = isRecord(daily) && daily.day === day ? daily : null
+  const untouched = 'Walk, record, rewind'
+  if (!today) return { state: 'new', label, detail: untouched, streak, best }
+
+  const live = typeof today.live === 'string' && /^[UDLRW]{0,60}$/.test(today.live) ? today.live : null
+  if (today.done === true && live !== null) {
+    const steps = live.length
+    return { state: 'won', label, detail: `Solved in ${steps} ${steps === 1 ? 'step' : 'steps'}`, streak, best }
+  }
+  if (live !== null && live.length > 0) {
+    return { state: 'play', label, detail: `${live.length} ${live.length === 1 ? 'step' : 'steps'} so far`, streak, best }
+  }
+  const echoes =
+    Array.isArray(today.echoes) && today.echoes.length <= 8 && today.echoes.every((e) => typeof e === 'string')
+      ? today.echoes.length
+      : 0
+  if (echoes > 0) return { state: 'play', label, detail: `${echoes} ${echoes === 1 ? 'echo' : 'echoes'} recorded`, streak, best }
+  return { state: 'new', label, detail: untouched, streak, best }
+}
+
 function readDropFour(save: Record<string, unknown> | null, day: number): DailyProgress {
   const label = `Daily #${day + 1}`
   const { streak, best } = readStreak(save?.stats, day)
@@ -232,6 +265,7 @@ export function readDailyStatuses(now: Date): DailyStatus[] {
     else if (g.slug === 'minesweeper') progress = readMinesweeper(parseSave(readRaw(MINESWEEPER_KEY)), day, now)
     else if (g.slug === 'signal') progress = readSignal(parseSave(readRaw(SIGNAL_KEY)), day, now)
     else if (g.slug === 'dropfour') progress = readDropFour(parseSave(readRaw(DROPFOUR_KEY)), day)
+    else if (g.slug === 'echo') progress = readEcho(parseSave(readRaw(ECHO_KEY)), day)
     else progress = { state: 'new', label: `Daily #${day + 1}`, detail: '', streak: 0, best: 0 }
     return { slug: g.slug, ...progress }
   })
