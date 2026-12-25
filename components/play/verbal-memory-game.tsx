@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { GameHeader } from './game-header'
+import { ShareModal } from '@/components/share/share-modal'
+import type { SharePayload } from '@/components/share/share-card'
 import { LIVES, answer, newRun, type Choice, type VerbalState } from '@/games/engines/verbal-memory-engine'
 import './game.css'
 
@@ -22,6 +24,7 @@ export function VerbalMemoryGame() {
   const [flash, setFlash] = useState<'ok' | 'no' | null>(null)
   const [wordKey, setWordKey] = useState(0)
   const [live, setLive] = useState('')
+  const [sharePayload, setSharePayload] = useState<SharePayload | null>(null)
   const againRef = useRef<HTMLButtonElement>(null)
   const stRef = useRef<VerbalState | null>(null)
   const modeRef = useRef<Mode>('ready')
@@ -96,7 +99,7 @@ export function VerbalMemoryGame() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return
+      if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return
       const k = e.key.length > 1 ? e.key : e.key.toLowerCase()
       if (modeRef.current === 'play') {
         if (e.repeat) return
@@ -115,6 +118,26 @@ export function VerbalMemoryGame() {
     addEventListener('keydown', onKey)
     return () => removeEventListener('keydown', onKey)
   }, [])
+
+  const openShare = () => {
+    if (!st) return
+    const acc = st.shown ? `${Math.round((100 * st.score) / st.shown)}%` : '0%'
+    setSharePayload({
+      slug: 'verbal-memory',
+      gameName: 'Verbal Memory',
+      modeLabel: 'Run summary',
+      headline: 'Run over',
+      heroValue: String(st.score),
+      heroLabel: 'Words judged correctly',
+      badge: newBest ? 'New best' : undefined,
+      stats: [
+        { label: 'Best', value: String(best), accent: newBest },
+        { label: 'Accuracy', value: acc },
+        { label: 'Streak', value: String(st.top) },
+      ],
+      text: `VoidLab Verbal Memory\nScore ${st.score} (best ${best}) · ${acc} accuracy · Longest streak ${st.top}`,
+    })
+  }
 
   const lives = st ? st.lives : LIVES
   const playing = mode === 'play'
@@ -200,9 +223,14 @@ export function VerbalMemoryGame() {
                       <small>Longest streak</small>
                     </div>
                   </div>
-                  <button ref={againRef} className="btn pri" onClick={start}>
-                    Try again <kbd>Space</kbd>
-                  </button>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center' }}>
+                    <button ref={againRef} className="btn pri" onClick={start}>
+                      Try again <kbd>Space</kbd>
+                    </button>
+                    <button type="button" className="btn" onClick={openShare}>
+                      Share result
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
@@ -229,6 +257,7 @@ export function VerbalMemoryGame() {
         {live}
       </p>
       <noscript>Verbal memory needs JavaScript to run.</noscript>
+      <ShareModal payload={sharePayload} onClose={() => setSharePayload(null)} />
     </div>
   )
 }

@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { GameHeader } from './game-header'
 import { Icon, IconSprite } from '@/components/shared/icons'
 import { HelpDialog, SettingsDialog, StatsDialog, StatsView } from './wordle-panels'
+import { ShareModal } from '@/components/share/share-modal'
+import type { SharePayload } from '@/components/share/share-card'
 import {
   MAX_HINTS,
   TRIES,
@@ -54,6 +56,7 @@ export function WordleGame() {
   const [announce, setAnnounce] = useState('')
   const [statTab, setStatTab] = useState<GameMode>('daily')
   const [dialog, setDialog] = useState<Dialog>(null)
+  const [sharePayload, setSharePayload] = useState<SharePayload | null>(null)
   const [today, setToday] = useState(0)
   const [popAt, setPopAt] = useState(-1)
   const [revealRow, setRevealRow] = useState(-1)
@@ -281,34 +284,30 @@ export function WordleGame() {
     showToast(h.t === 'has' ? `The word contains ${h.l.toUpperCase()}` : `Letter ${h.i + 1} is ${h.l.toUpperCase()}`)
   }
 
-  const share = async () => {
+  const share = () => {
     const s = saveRef.current
-    const game = s?.[modeRef.current]
+    const m = modeRef.current
+    const game = s?.[m]
     if (!s || !game) return
-    const text = shareText(game, s.hard)
-    let ok = false
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text)
-        ok = true
-      }
-    } catch {}
-    if (!ok) {
-      try {
-        const ta = document.createElement('textarea')
-        ta.value = text
-        ta.setAttribute('readonly', '')
-        ta.style.position = 'fixed'
-        ta.style.opacity = '0'
-        document.body.appendChild(ta)
-        ta.select()
-        ok = document.execCommand('copy')
-        ta.remove()
-      } catch {
-        ok = false
-      }
-    }
-    showToast(ok ? 'Result copied' : 'Could not copy the result')
+    const won = game.status === 'won'
+    const streak = liveStreak(s.stats[m], todayRef.current, m === 'daily')
+    const modeLabel = m === 'daily' ? `Daily #${(game.day ?? todayRef.current) + 1}` : 'Practice'
+    setSharePayload({
+      slug: 'wordle',
+      gameName: 'Wordle',
+      modeLabel: s.hard ? `${modeLabel} · Hard` : modeLabel,
+      headline: won ? (WINS[game.guesses.length - 1] ?? 'Solved') : 'Out of tries',
+      heroValue: won ? `${game.guesses.length}/6` : 'X/6',
+      heroLabel: won ? (game.guesses.length === 1 ? 'Guess used' : 'Guesses used') : 'Six tries completed',
+      badge: s.hard ? 'Hard mode' : streak >= 2 ? `${streak} day streak` : undefined,
+      stats: [
+        { label: 'Guesses', value: won ? `${game.guesses.length}/6` : 'X/6', accent: won },
+        { label: 'Hints', value: String(game.hints.length) },
+        { label: m === 'daily' ? 'Day streak' : 'Win streak', value: String(streak) },
+      ],
+      visual: { kind: 'wordle', rows: game.guesses.map((g) => evaluate(g, game.answer)) },
+      text: shareText(game, s.hard),
+    })
   }
 
   const playAgain = () => {
@@ -672,6 +671,7 @@ export function WordleGame() {
         onToggleHard={toggleHard}
         onReset={resetStats}
       />
+      <ShareModal payload={sharePayload} onClose={() => setSharePayload(null)} />
     </div>
   )
 }

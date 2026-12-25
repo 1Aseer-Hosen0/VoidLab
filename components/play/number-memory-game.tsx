@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { GameHeader } from './game-header'
+import { ShareModal } from '@/components/share/share-modal'
+import type { SharePayload } from '@/components/share/share-card'
 import { newRun, showMs, submit, type Cell, type NumberState } from '@/games/engines/number-memory-engine'
 import './game.css'
 
@@ -26,6 +28,7 @@ export function NumberMemoryGame() {
   const [flash, setFlash] = useState<'ok' | 'no' | null>(null)
   const [showKey, setShowKey] = useState(0)
   const [live, setLive] = useState('')
+  const [sharePayload, setSharePayload] = useState<SharePayload | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const nextRef = useRef<HTMLButtonElement>(null)
   const againRef = useRef<HTMLButtonElement>(null)
@@ -132,7 +135,7 @@ export function NumberMemoryGame() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return
+      if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return
       if (e.key === ' ' && modeRef.current === 'ready' && document.activeElement === document.body) {
         e.preventDefault()
         startRef.current()
@@ -151,6 +154,26 @@ export function NumberMemoryGame() {
       document.removeEventListener('visibilitychange', onVis)
     }
   }, [])
+
+  const openShare = () => {
+    if (!st) return
+    const matched = outcome?.cells ? outcome.cells.filter((c) => c.k === 'ok').length : 0
+    const len = outcome?.expected.length ?? st.level
+    setSharePayload({
+      slug: 'number-memory',
+      gameName: 'Number Memory',
+      modeLabel: 'Run summary',
+      headline: st.score > 0 ? `Level ${st.score} cleared` : 'Run over',
+      heroValue: `${st.score} ${st.score === 1 ? 'digit' : 'digits'}`,
+      heroLabel: 'Longest number recalled',
+      badge: newBest ? 'New best' : undefined,
+      stats: [
+        { label: 'Best level', value: String(best), accent: newBest },
+        { label: 'Final round', value: `${matched}/${len}` },
+      ],
+      text: `VoidLab Number Memory\nCleared ${st.score} ${st.score === 1 ? 'digit' : 'digits'} (best ${best}).`,
+    })
+  }
 
   const number = st?.number ?? ''
 
@@ -263,9 +286,14 @@ export function NumberMemoryGame() {
                     </div>
                   </dl>
                   <p>{outcome.msg}</p>
-                  <button ref={againRef} className="btn pri" onClick={start}>
-                    Try again <kbd>Space</kbd>
-                  </button>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center' }}>
+                    <button ref={againRef} className="btn pri" onClick={start}>
+                      Try again <kbd>Space</kbd>
+                    </button>
+                    <button type="button" className="btn" onClick={openShare}>
+                      Share result
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
@@ -277,6 +305,7 @@ export function NumberMemoryGame() {
         {live}
       </p>
       <noscript>Number memory needs JavaScript to run.</noscript>
+      <ShareModal payload={sharePayload} onClose={() => setSharePayload(null)} />
     </div>
   )
 }

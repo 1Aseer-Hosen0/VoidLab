@@ -12,6 +12,8 @@ import {
 import { GameHeader } from './game-header'
 import { Icon, IconSprite } from '@/components/shared/icons'
 import { EndDialog, HelpDialog, NewPuzzleDialog, StatsDialog } from './signal-panels'
+import { ShareModal } from '@/components/share/share-modal'
+import type { SharePayload } from '@/components/share/share-card'
 import {
   BLOCK,
   DX,
@@ -163,6 +165,7 @@ export function SignalGame() {
   const [panel, setPanel] = useState<Panel>(null)
   const [statTab, setStatTab] = useState<GameMode>('daily')
   const [endOpen, setEndOpen] = useState(false)
+  const [sharePayload, setSharePayload] = useState<SharePayload | null>(null)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [pendingLevel, setPendingLevel] = useState<Level | null>(null)
 
@@ -375,43 +378,29 @@ export function SignalGame() {
     }
   }
 
-  const share = async () => {
+  const share = () => {
     const c = current()
     if (!c) return
-    const text = shareText(c.p, c.st)
-    let ok = false
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text)
-        ok = true
-      }
-    } catch {}
-    if (!ok) {
-      try {
-        // The end dialog is modal, so the temporary field has to live inside it to take focus and selection.
-        const ta = document.createElement('textarea')
-        const host = document.querySelector('dialog[open]') || document.body
-        const prev = document.activeElement as HTMLElement | null
-        ta.value = text
-        ta.setAttribute('readonly', '')
-        ta.setAttribute('aria-hidden', 'true')
-        ta.style.position = 'fixed'
-        ta.style.opacity = '0'
-        host.appendChild(ta)
-        ta.focus()
-        ta.select()
-        ok = document.execCommand('copy')
-        ta.remove()
-        prev?.focus?.()
-      } catch {
-        ok = false
-      }
-    }
-    setShareState(ok ? 'copied' : 'failed')
-    if (shareTimer.current) clearTimeout(shareTimer.current)
-    shareTimer.current = setTimeout(() => {
-      if (mounted.current) setShareState('idle')
-    }, 1800)
+    const { p, st } = c
+    const rating = stars(st, p.par)
+    const daily = st.mode === 'daily'
+    const modeLabel = daily ? `Daily #${(st.day ?? todayRef.current) + 1} · ${LEVELS[st.level].name}` : `Practice · ${LEVELS[st.level].name}`
+    setSharePayload({
+      slug: 'signal',
+      gameName: 'Signal',
+      modeLabel,
+      headline: 'All nodes lit',
+      heroValue: fmt(st.secs),
+      heroLabel: rating === 3 ? 'Solved at par' : `Par was ${p.par} turns`,
+      badge: st.newBest ? 'New best time' : rating === 3 ? '3 of 3 stars' : undefined,
+      stats: [
+        { label: 'Turns', value: String(st.moves), accent: st.moves <= p.par },
+        { label: 'Par', value: String(p.par) },
+        { label: 'Hints', value: String(st.hints) },
+      ],
+      visual: { kind: 'stars', count: rating, total: 3 },
+      text: shareText(p, st),
+    })
   }
 
   const tick = () => {
@@ -698,9 +687,10 @@ export function SignalGame() {
         st={st}
         p={p}
         share={shareState}
-        onShare={() => void share()}
+        onShare={() => share()}
         onNext={nextFromEnd}
       />
+      <ShareModal payload={sharePayload} onClose={() => setSharePayload(null)} />
     </div>
   )
 }

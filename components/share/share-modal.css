@@ -1,0 +1,47 @@
+/* VoidLab Share Modal styles. Scoped strictly under .vs-* and matching DESIGN.md tokens. */
+
+.vs-dlg{width:min(540px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:auto;padding:0;background:none;border:0;color:var(--tx);overflow:auto}
+.vs-dlg::backdrop{background:rgba(0,0,0,.78)}
+.vs-frame{--c0:20px;width:100%}
+.vs-frame:hover{background:var(--line)}
+.vs-frame>.in{display:grid;gap:14px;padding:22px}
+
+.vs-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.vs-head h2{font:italic 700 28px/1.05 var(--fd)}
+.vs-sub{margin-top:4px;color:var(--tx2);font-size:13px}
+.vs-x{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--line);color:var(--tx2);background:var(--s2);flex:none;transition:border-color .15s,color .15s}
+.vs-x:hover{border-color:var(--acc);color:var(--tx)}
+
+.vs-format{display:flex;gap:8px}
+.vs-format .chip{flex:1;height:34px;padding:0 12px;font-size:13px;background:var(--s2);border:1px solid var(--line);color:var(--tx2);font-weight:500;transition:border-color .15s,color .15s}
+.vs-format .chip:hover{color:var(--tx);border-color:var(--tx3)}
+.vs-format .chip[aria-pressed=true]{background:var(--accs);border-color:var(--acc);color:var(--acc);font-weight:600}
+
+.vs-preview{display:grid;place-items:center;padding:10px;background:var(--bg);border:1px solid var(--line);min-height:240px}
+.vs-preview img{display:block;width:auto;height:auto;max-width:100%;max-height:min(42dvh,360px);border:1px solid var(--line)}
+.vs-preview.story img{max-height:min(44dvh,380px)}
+.vs-wait,.vs-err{color:var(--tx2);font-size:14px;text-align:center;padding:24px}
+.vs-err{color:var(--bad)}
+
+.vs-primary{display:flex;flex-wrap:wrap;gap:10px}
+.vs-primary .btn{flex:1 1 150px;justify-content:center}
+.vs-primary .btn.pri .i{fill:none;width:18px;height:18px}
+
+.vs-socials{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.vs-soc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 6px;background:var(--s2);border:1px solid var(--line);color:var(--tx);font-size:12px;font-weight:500;transition:border-color .15s,color .15s,background .15s}
+.vs-soc:hover:not(:disabled){border-color:var(--acc);color:var(--acc);background:var(--accs)}
+.vs-soc:disabled{opacity:.45;cursor:not-allowed}
+.vs-soc .i{width:18px;height:18px}
+
+.vs-utils{display:flex;flex-wrap:wrap;gap:8px}
+.vs-utils .btn{flex:1 1 100px;justify-content:center;height:38px;padding:0 12px;font-size:13px}
+.vs-utils .vs-close{flex:0 0 auto;min-width:82px}
+
+.vs-status{min-height:20px;font-size:13px;color:var(--tx2);text-align:center}
+.vs-status.on{color:var(--acc);font-weight:500}
+
+@media(max-width:480px){
+ .vs-frame>.in{padding:16px}
+ .vs-socials{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .vs-preview img{max-height:36dvh}
+}

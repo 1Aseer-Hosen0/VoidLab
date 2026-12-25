@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { GameHeader } from './game-header'
 import { Icon, IconSprite } from '@/components/shared/icons'
 import { EndDialog, HelpDialog, StatsDialog, type EndResult, type ShareState } from './dropfour-panels'
+import { ShareModal } from '@/components/share/share-modal'
+import type { SharePayload } from '@/components/share/share-card'
 import {
   OPPONENTS,
   OPPONENT_KEYS,
@@ -68,6 +70,7 @@ export function DropFourGame() {
   const [panel, setPanel] = useState<'stats' | 'help' | null>(null)
   const [endOpen, setEndOpen] = useState(false)
   const [shareState, setShareState] = useState<ShareState>('idle')
+  const [sharePayload, setSharePayload] = useState<SharePayload | null>(null)
 
   const saveRef = useRef<DropFourSave | null>(null)
   const modeRef = useRef<GameMode>('daily')
@@ -511,45 +514,49 @@ export function DropFourGame() {
     })
   }
 
-  async function share() {
+  function share() {
     const s = saveRef.current
     if (!s) return
-    const text = shareText(todayRef.current, s.daily)
-    let ok = false
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text)
-        ok = true
-      }
-    } catch {}
-    if (!ok) {
-      try {
-        // The end dialog is modal, so the temporary field has to live inside it to take focus and selection.
-        const ta = document.createElement('textarea')
-        const host = document.querySelector('dialog[open]') || document.body
-        const prev = document.activeElement as HTMLElement | null
-        ta.value = text
-        ta.setAttribute('readonly', '')
-        ta.setAttribute('aria-hidden', 'true')
-        ta.style.position = 'fixed'
-        ta.style.opacity = '0'
-        host.appendChild(ta)
-        ta.focus()
-        ta.select()
-        ok = document.execCommand('copy')
-        ta.remove()
-        prev?.focus?.()
-      } catch {
-        ok = false
-      }
+    if (modeRef.current === 'practice' && s.practice && s.practice.status !== 'play') {
+      const p = s.practice
+      const oppName = OPPONENTS[p.opp].name
+      const headline = p.status === 'won' ? `Beat ${oppName}` : p.status === 'lost' ? `${oppName} wins` : 'Draw'
+      const text = `VoidLab Drop Four vs ${oppName}: ${headline} (${s.stats.games[p.opp][0]}W–${s.stats.games[p.opp][1]}L${s.stats.games[p.opp][2] ? `–${s.stats.games[p.opp][2]}D` : ''}).`
+      setSharePayload({
+        slug: 'dropfour',
+        gameName: 'Drop Four',
+        modeLabel: `Practice · vs ${oppName}`,
+        headline,
+        heroValue: p.status === 'won' ? 'WIN' : p.status === 'lost' ? 'LOSS' : 'DRAW',
+        heroLabel: p.assisted ? 'Assisted match' : 'Unaided match',
+        badge: !p.assisted && s.stats.streak >= 2 ? `${s.stats.streak} win streak` : undefined,
+        stats: [
+          { label: 'Wins', value: String(s.stats.games[p.opp][0]), accent: p.status === 'won' },
+          { label: 'Losses', value: String(s.stats.games[p.opp][1]) },
+          { label: 'Win streak', value: String(s.stats.streak) },
+        ],
+        text,
+      })
+      return
     }
-    if (!mountedRef.current) return
-    setShareState(ok ? 'copied' : 'failed')
-    if (shareTimer.current) clearTimeout(shareTimer.current)
-    shareTimer.current = setTimeout(() => {
-      shareTimer.current = null
-      if (mountedRef.current) setShareState('idle')
-    }, 1800)
+    const day = todayRef.current
+    const tries = attemptsUsed(s.daily)
+    const streak = s.stats.daily.streak
+    setSharePayload({
+      slug: 'dropfour',
+      gameName: 'Drop Four',
+      modeLabel: `Daily #${day + 1}`,
+      headline: 'Win in three',
+      heroValue: `${tries} ${tries === 1 ? 'try' : 'tries'}`,
+      heroLabel: 'Forced victory solved',
+      badge: tries === 1 && !s.daily.hints ? 'First try' : streak >= 2 ? `${streak} day streak` : undefined,
+      stats: [
+        { label: 'Attempts', value: String(tries), accent: tries === 1 },
+        { label: 'Hints', value: String(s.daily.hints) },
+        { label: 'Day streak', value: String(streak) },
+      ],
+      text: shareText(day, s.daily),
+    })
   }
 
   function closeEnd() {
@@ -929,10 +936,11 @@ export function DropFourGame() {
         onClose={closeEnd}
         result={endResult}
         share={shareState}
-        onShare={() => void share()}
+        onShare={() => share()}
         onPlayPractice={playPracticeFromEnd}
         onPlayAgain={playAgainFromEnd}
       />
+      <ShareModal payload={sharePayload} onClose={() => setSharePayload(null)} />
     </div>
   )
 }

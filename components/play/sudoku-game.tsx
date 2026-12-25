@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { GameHeader } from './game-header'
 import { Icon, IconSprite } from '@/components/shared/icons'
 import { EndDialog, HelpDialog, NewGameDialog, SettingsDialog, StatsDialog } from './sudoku-panels'
+import { ShareModal } from '@/components/share/share-modal'
+import type { SharePayload } from '@/components/share/share-card'
 import {
   DAILY_LEVELS,
   LEVELS,
@@ -65,6 +67,7 @@ export function SudokuGame() {
   const [panel, setPanel] = useState<Panel>(null)
   const [statTab, setStatTab] = useState<GameMode>('daily')
   const [endOpen, setEndOpen] = useState(false)
+  const [sharePayload, setSharePayload] = useState<SharePayload | null>(null)
   const [newOpen, setNewOpen] = useState(false)
   const [pendingLevel, setPendingLevel] = useState<Level | null>(null)
   const [dontAsk, setDontAsk] = useState(false)
@@ -417,34 +420,30 @@ export function SudokuGame() {
     say('Second chance. One mistake left.', true)
   }
 
-  const share = async () => {
+  const share = () => {
     const s = saveRef.current
-    const st = s?.[modeRef.current]
-    if (!st) return
-    const text = shareText(st)
-    let ok = false
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text)
-        ok = true
-      }
-    } catch {}
-    if (!ok) {
-      try {
-        const ta = document.createElement('textarea')
-        ta.value = text
-        ta.setAttribute('readonly', '')
-        ta.style.position = 'fixed'
-        ta.style.opacity = '0'
-        document.body.appendChild(ta)
-        ta.select()
-        ok = document.execCommand('copy')
-        ta.remove()
-      } catch {
-        ok = false
-      }
-    }
-    showToast(ok ? 'Result copied' : 'Could not copy the result', 1800)
+    const m = modeRef.current
+    const st = s?.[m]
+    if (!s || !st) return
+    const streak = liveStreak(s.stats[m], todayRef.current, m === 'daily')
+    const modeLabel =
+      m === 'daily' ? `Daily #${(st.day ?? todayRef.current) + 1} · ${LEVELS[st.level].name}` : `Practice · ${LEVELS[st.level].name}`
+    setSharePayload({
+      slug: 'sudoku',
+      gameName: 'Sudoku',
+      modeLabel,
+      headline: 'Puzzle solved',
+      heroValue: fmt(st.secs),
+      heroLabel: 'Completion time',
+      badge: st.newBest ? 'New best time' : streak >= 2 ? `${streak} streak` : undefined,
+      stats: [
+        { label: 'Score', value: st.score.toLocaleString('en-US'), accent: true },
+        { label: 'Mistakes', value: String(st.mistakes) },
+        { label: 'Hints', value: String(st.hints) },
+        { label: m === 'daily' ? 'Day streak' : 'Streak', value: String(streak) },
+      ],
+      text: shareText(st),
+    })
   }
 
   const nextFromEnd = () => {
@@ -891,10 +890,11 @@ export function SudokuGame() {
         st={st}
         today={today}
         stats={save.stats[mode]}
-        onShare={() => void share()}
+        onShare={() => share()}
         onNext={nextFromEnd}
         onSecondChance={useSecondChance}
       />
+      <ShareModal payload={sharePayload} onClose={() => setSharePayload(null)} />
     </div>
   )
 }

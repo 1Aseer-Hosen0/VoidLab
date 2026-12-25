@@ -14,6 +14,8 @@ import {
 import { GameHeader } from './game-header'
 import { Icon, IconSprite } from '@/components/shared/icons'
 import { EndDialog, HelpDialog, NewGameDialog, SettingsDialog, StatsDialog } from './minesweeper-panels'
+import { ShareModal } from '@/components/share/share-modal'
+import type { SharePayload } from '@/components/share/share-card'
 import {
   HINT_COST,
   LEVELS,
@@ -274,6 +276,7 @@ export function MinesweeperGame() {
   const [panel, setPanel] = useState<Panel>(null)
   const [statTab, setStatTab] = useState<GameMode>('daily')
   const [endOpen, setEndOpen] = useState(false)
+  const [sharePayload, setSharePayload] = useState<SharePayload | null>(null)
   const [newOpen, setNewOpen] = useState(false)
   const [pendingLevel, setPendingLevel] = useState<Level | null>(null)
   const [dontAsk, setDontAsk] = useState(false)
@@ -562,34 +565,30 @@ export function MinesweeperGame() {
     say('Same board, fresh start.')
   }
 
-  const share = async () => {
+  const share = () => {
     const c = current()
-    if (!c) return
-    const text = shareText(c.st)
-    let ok = false
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text)
-        ok = true
-      }
-    } catch {}
-    if (!ok) {
-      try {
-        const ta = document.createElement('textarea')
-        ta.value = text
-        ta.setAttribute('readonly', '')
-        ta.style.position = 'fixed'
-        ta.style.opacity = '0'
-        document.body.appendChild(ta)
-        ta.select()
-        ok = document.execCommand('copy')
-        ta.remove()
-      } catch {
-        ok = false
-      }
-    }
-    if (ok) setCopied(true)
-    showToast(ok ? 'Result copied' : 'Could not copy the result', 1800)
+    const s = saveRef.current
+    if (!c || !s) return
+    const st = c.st
+    const daily = st.mode === 'daily'
+    const modeLabel = daily ? `Daily #${(st.day ?? todayRef.current) + 1} · ${LEVELS[st.level].name}` : `Practice · ${LEVELS[st.level].name}`
+    const streak = s.stats[st.mode].streak
+    setSharePayload({
+      slug: 'minesweeper',
+      gameName: 'Minesweeper',
+      modeLabel,
+      headline: 'Board cleared',
+      heroValue: fmt(st.secs),
+      heroLabel: 'Clear time',
+      badge: st.newBest ? 'New best time' : streak >= 2 ? `${streak} streak` : undefined,
+      stats: [
+        { label: '3BV', value: String(st.bv ?? 0) },
+        { label: '3BV/s', value: (st.rate ?? 0).toFixed(2), accent: true },
+        { label: 'Hints', value: String(st.hints) },
+        { label: daily ? 'Day streak' : 'Streak', value: String(streak) },
+      ],
+      text: shareText(st),
+    })
   }
 
   const tick = () => {
@@ -872,10 +871,11 @@ export function MinesweeperGame() {
         today={today}
         stats={save.stats[mode]}
         copied={copied}
-        onShare={() => void share()}
+        onShare={() => share()}
         onNext={nextFromEnd}
         onRetry={retry}
       />
+      <ShareModal payload={sharePayload} onClose={() => setSharePayload(null)} />
     </div>
   )
 }

@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { GameHeader } from './game-header'
+import { ShareModal } from '@/components/share/share-modal'
+import type { SharePayload } from '@/components/share/share-card'
 import {
   DIRECTION_NAMES,
   canMove,
@@ -90,6 +92,7 @@ const pos = (t: { x: number; y: number }) => ({ '--x': t.x, '--y': t.y }) as Rea
 
 export function MergeGame() {
   const [game, setGame] = useState<Game | null>(null)
+  const [sharePayload, setSharePayload] = useState<SharePayload | null>(null)
   const keepRef = useRef<HTMLButtonElement>(null)
   const againRef = useRef<HTMLButtonElement>(null)
   const pointerStart = useRef<[number, number] | null>(null)
@@ -123,6 +126,7 @@ export function MergeGame() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector('dialog[open]')) return
       if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'z') {
         e.preventDefault()
         setGame((g) => g && undo(g))
@@ -170,6 +174,31 @@ export function MergeGame() {
 
   const top = st ? Math.max(...st.tiles.map((t) => t.v)) : 2
   const canUndo = !!game?.hist.length
+
+  const openShare = () => {
+    if (!game || !st) return
+    const board = Array<number>(16).fill(0)
+    for (const t of st.tiles) board[t.y * 4 + t.x] = t.v
+    const isBest = st.score > 0 && st.score >= game.best
+    const wonRun = st.won
+    const headline = win ? '2048 reached' : wonRun ? 'Endless run over' : 'Game over'
+    const text = `VoidLab 2048\nScore ${st.score.toLocaleString('en-US')} (best ${game.best.toLocaleString('en-US')}) · Highest tile ${top}`
+    setSharePayload({
+      slug: '2048',
+      gameName: '2048',
+      modeLabel: wonRun ? '2048 Reached' : 'Classic 4×4',
+      headline,
+      heroValue: st.score.toLocaleString('en-US'),
+      heroLabel: 'Final score',
+      badge: isBest ? 'Best score' : wonRun ? '2048 tile' : undefined,
+      stats: [
+        { label: 'Best', value: game.best.toLocaleString('en-US'), accent: isBest },
+        { label: 'Max tile', value: String(top) },
+      ],
+      visual: { kind: 'merge', board },
+      text,
+    })
+  }
 
   return (
     <div className="gp">
@@ -247,17 +276,25 @@ export function MergeGame() {
               <div className={`ov${win ? ' win' : ''}`} role="dialog" aria-modal="true" aria-labelledby="ovt">
                 <h2 id="ovt">{win ? 'You win' : 'Game over'}</h2>
                 {win ? (
-                  <button
-                    ref={keepRef}
-                    className="btn pri"
-                    onClick={() => setGame((g) => g && { ...g, st: { ...g.st, keep: true }, msg: 'Keep going.' })}
-                  >
-                    Keep going
-                  </button>
+                  <>
+                    <button
+                      ref={keepRef}
+                      className="btn pri"
+                      onClick={() => setGame((g) => g && { ...g, st: { ...g.st, keep: true }, msg: 'Keep going.' })}
+                    >
+                      Keep going
+                    </button>
+                    <button className="btn" onClick={openShare}>
+                      Share result
+                    </button>
+                  </>
                 ) : (
                   <>
                     <button ref={againRef} className="btn pri" onClick={() => setGame((g) => g && restart(g))}>
                       Try again
+                    </button>
+                    <button className="btn" onClick={openShare}>
+                      Share result
                     </button>
                     {canUndo && (
                       <button className="btn" onClick={() => setGame((g) => g && undo(g))}>
@@ -281,6 +318,7 @@ export function MergeGame() {
         {game?.msg}
       </p>
       <noscript>2048 needs JavaScript to run.</noscript>
+      <ShareModal payload={sharePayload} onClose={() => setSharePayload(null)} />
     </div>
   )
 }

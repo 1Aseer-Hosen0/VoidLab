@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as R
 import { GameHeader } from './game-header'
 import { Icon, IconSprite } from '@/components/shared/icons'
 import { EndDialog, HelpDialog, LevelsDialog, StatsDialog, type EndResult, type ShareState } from './echo-panels'
+import { ShareModal } from '@/components/share/share-modal'
+import type { SharePayload } from '@/components/share/share-card'
 import {
   ARROW,
   MAX_LEVEL_INDEX,
@@ -70,6 +72,7 @@ export function EchoGame() {
   const [panel, setPanel] = useState<'stats' | 'help' | 'levels' | null>(null)
   const [endOpen, setEndOpen] = useState(false)
   const [shareState, setShareState] = useState<ShareState>('idle')
+  const [sharePayload, setSharePayload] = useState<SharePayload | null>(null)
 
   const saveRef = useRef<EchoSave | null>(null)
   const modeRef = useRef<GameMode>('levels')
@@ -311,47 +314,53 @@ export function EchoGame() {
     commit(next)
   }
 
-  async function share() {
+  function share() {
     const s = saveRef.current
     if (!s) return
     const day = todayRef.current
-    const text = shareText(day, s.daily, getDailyPuzzle(day).par)
-    let ok = false
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text)
-        ok = true
-      }
-    } catch {}
-    if (!ok) {
-      try {
-        // The end dialog is modal, so the temporary field has to live inside it to take focus and selection.
-        const ta = document.createElement('textarea')
-        const host = document.querySelector('dialog[open]') || document.body
-        const prev = document.activeElement as HTMLElement | null
-        ta.value = text
-        ta.setAttribute('readonly', '')
-        ta.setAttribute('aria-hidden', 'true')
-        ta.style.position = 'fixed'
-        ta.style.opacity = '0'
-        host.appendChild(ta)
-        ta.focus()
-        ta.select()
-        ok = document.execCommand('copy')
-        ta.remove()
-        prev?.focus?.()
-      } catch {
-        ok = false
-      }
+    if (modeRef.current === 'daily') {
+      const par = getDailyPuzzle(day).par
+      const earned = s.daily.stars ?? stars(getDailyPuzzle(day), s.daily.live.length, s.daily.hinted > 0)
+      const streak = s.stats.streak
+      setSharePayload({
+        slug: 'echo',
+        gameName: 'Echo',
+        modeLabel: `Daily #${day + 1}`,
+        headline: 'Daily solved',
+        heroValue: `${s.daily.live.length} steps`,
+        heroLabel: `Par ${par} · ${s.daily.echoes.length} ${s.daily.echoes.length === 1 ? 'echo' : 'echoes'}`,
+        badge: earned === 3 ? '3 of 3 stars' : streak >= 2 ? `${streak} day streak` : undefined,
+        stats: [
+          { label: 'Steps', value: String(s.daily.live.length), accent: s.daily.live.length <= par },
+          { label: 'Par', value: String(par) },
+          { label: 'Echoes', value: String(s.daily.echoes.length) },
+          { label: 'Day streak', value: String(streak) },
+        ],
+        visual: { kind: 'stars', count: earned, total: 3 },
+        text: shareText(day, s.daily, par),
+      })
+      return
     }
-    if (!mountedRef.current) return
-    setShareState(ok ? 'copied' : 'failed')
-    say(ok ? 'Result copied' : 'Could not copy the result', true, 1600)
-    if (shareTimer.current) clearTimeout(shareTimer.current)
-    shareTimer.current = setTimeout(() => {
-      shareTimer.current = null
-      if (mountedRef.current) setShareState('idle')
-    }, 1800)
+    const lv = s.level
+    const puzzle = getPuzzle(lv)
+    const earned = stars(puzzle, s.cur.live.length, s.cur.hinted > 0)
+    const text = `VoidLab Echo Level ${formatNumber(lv + 1)}\n${earned} of 3 stars: ${s.cur.live.length} steps (par ${puzzle.par}), ${s.cur.echoes.length} ${s.cur.echoes.length === 1 ? 'echo' : 'echoes'}`
+    setSharePayload({
+      slug: 'echo',
+      gameName: 'Echo',
+      modeLabel: `Level ${formatNumber(lv + 1)}`,
+      headline: 'Level cleared',
+      heroValue: `${s.cur.live.length} steps`,
+      heroLabel: `Par ${puzzle.par}`,
+      badge: earned === 3 ? '3 of 3 stars' : undefined,
+      stats: [
+        { label: 'Steps', value: String(s.cur.live.length), accent: s.cur.live.length <= puzzle.par },
+        { label: 'Par', value: String(puzzle.par) },
+        { label: 'Echoes', value: String(s.cur.echoes.length) },
+      ],
+      visual: { kind: 'stars', count: earned, total: 3 },
+      text,
+    })
   }
 
   function closeEnd() {
@@ -762,10 +771,11 @@ export function EchoGame() {
         onClose={closeEnd}
         result={endResult}
         share={shareState}
-        onShare={() => void share()}
+        onShare={() => share()}
         onNextLevel={nextLevel}
         onPlayLevels={playLevelsFromEnd}
       />
+      <ShareModal payload={sharePayload} onClose={() => setSharePayload(null)} />
     </div>
   )
 }

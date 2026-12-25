@@ -343,6 +343,9 @@ export function EndDialog({
                 <button type="button" className="btn pri" onClick={onNextLevel}>
                   Next level
                 </button>
+                <button type="button" className="btn" onClick={onShare}>
+                  Share result
+                </button>
                 <button type="button" className="btn" onClick={onClose}>
                   Close
                 </button>
@@ -350,6 +353,9 @@ export function EndDialog({
             ) : (
               <>
                 <p>That was the last level.</p>
+                <button type="button" className="btn pri" onClick={onShare}>
+                  Share result
+                </button>
                 <button type="button" className="btn" onClick={onClose}>
                   Close
                 </button>

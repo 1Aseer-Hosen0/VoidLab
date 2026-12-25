@@ -220,17 +220,19 @@ export function EndDialog({
           </span>
         </>
       )}
-      {result?.kind === 'practice' && <PracticeResult result={result} onClose={onClose} onPlayAgain={onPlayAgain} />}
+      {result?.kind === 'practice' && <PracticeResult result={result} onShare={onShare} onClose={onClose} onPlayAgain={onPlayAgain} />}
     </Modal>
   )
 }
 
 function PracticeResult({
   result,
+  onShare,
   onClose,
   onPlayAgain,
 }: {
   result: Extract<EndResult, { kind: 'practice' }>
+  onShare: () => void
   onClose: () => void
   onPlayAgain: () => void
 }) {
@@ -267,6 +269,9 @@ function PracticeResult({
       <div className="btns">
         <button type="button" className="btn pri" onClick={onPlayAgain}>
           Play again
+        </button>
+        <button type="button" className="btn" onClick={onShare}>
+          Share result
         </button>
         <button type="button" className="btn" onClick={onClose}>
           Close

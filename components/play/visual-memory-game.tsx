@@ -10,6 +10,8 @@ import {
 } from 'react'
 import { GameHeader } from './game-header'
 import { IconSprite } from '@/components/shared/icons'
+import { ShareModal } from '@/components/share/share-modal'
+import type { SharePayload } from '@/components/share/share-card'
 import {
   LIVES,
   MISSES,
@@ -53,6 +55,7 @@ export function VisualMemoryGame() {
   const [msg, setMsg] = useState<ReactNode>('Press Start when you\u2019re ready.')
   const [gridKey, setGridKey] = useState(0)
   const [focusIdx, setFocusIdx] = useState(0)
+  const [sharePayload, setSharePayload] = useState<SharePayload | null>(null)
 
   const gridRef = useRef<HTMLDivElement>(null)
   const againRef = useRef<HTMLButtonElement>(null)
@@ -223,7 +226,7 @@ export function VisualMemoryGame() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return
+      if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return
       const p = phaseRef.current
       if (e.key === ' ' && (p === 'ready' || p === 'over') && document.activeElement === document.body) {
         e.preventDefault()
@@ -275,6 +278,25 @@ export function VisualMemoryGame() {
   const lives = st ? st.lives : LIVES
   const total = st ? st.hit + st.miss : 0
   const accuracy = st && total ? `${Math.round((100 * st.hit) / total)}%` : '0%'
+
+  const openShare = () => {
+    if (!st) return
+    setSharePayload({
+      slug: 'visual-memory',
+      gameName: 'Visual Memory',
+      modeLabel: 'Run summary',
+      headline: `Level ${st.level} reached`,
+      heroValue: `Lv ${st.level}`,
+      heroLabel: 'Highest level reached',
+      badge: newBest ? 'New best' : undefined,
+      stats: [
+        { label: 'Best level', value: String(best), accent: newBest },
+        { label: 'Found', value: String(st.hit) },
+        { label: 'Accuracy', value: accuracy },
+      ],
+      text: `VoidLab Visual Memory\nLevel ${st.level} (best ${best}) · ${st.hit} squares found · ${accuracy} accuracy`,
+    })
+  }
 
   return (
     <div className="gp">
@@ -395,9 +417,14 @@ export function VisualMemoryGame() {
                   </div>
                 </div>
                 <p className="how">The squares you missed are marked on the board.</p>
-                <button ref={againRef} className="btn pri" onClick={start}>
-                  Try again <kbd>Space</kbd>
-                </button>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center' }}>
+                  <button ref={againRef} className="btn pri" onClick={start}>
+                    Try again <kbd>Space</kbd>
+                  </button>
+                  <button type="button" className="btn" onClick={openShare}>
+                    Share result
+                  </button>
+                </div>
               </div>
             </div>
           )}
@@ -408,6 +435,7 @@ export function VisualMemoryGame() {
         </div>
       </main>
       <noscript>Visual memory needs JavaScript to run.</noscript>
+      <ShareModal payload={sharePayload} onClose={() => setSharePayload(null)} />
     </div>
   )
 }

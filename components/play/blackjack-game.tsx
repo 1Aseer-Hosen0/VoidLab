@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { GameHeader } from './game-header'
 import { BlackjackRules } from './blackjack-rules'
+import { ShareModal } from '@/components/share/share-modal'
+import type { SharePayload } from '@/components/share/share-card'
 import { CardTable, CardShoe } from '@/components/cards/card-table'
 import { CardHand } from '@/components/cards/card-hand'
 import { CHIP_VALUES, ChipButton, ChipStack } from '@/components/cards/chips'
@@ -56,6 +58,7 @@ export function BlackjackGame() {
   const [peak, setPeak] = useState(0)
   const [msg, setMsg] = useState('Place your bet.')
   const [rulesOpen, setRulesOpen] = useState(false)
+  const [sharePayload, setSharePayload] = useState<SharePayload | null>(null)
   const stRef = useRef<Table | null>(null)
   const betRef = useRef(0)
   const busyRef = useRef(false)
@@ -238,6 +241,29 @@ export function BlackjackGame() {
     return () => removeEventListener('keydown', onKey)
   }, [])
 
+  const openShare = () => {
+    if (!st) return
+    const net = st.bank - START_BANK
+    const netStr = `${net > 0 ? '+' : net < 0 ? '−' : ''}${money(Math.abs(net))}`
+    const roundNet = st.net
+    const roundStr = `${roundNet > 0 ? '+' : roundNet < 0 ? '−' : ''}${money(Math.abs(roundNet))}`
+    setSharePayload({
+      slug: 'blackjack',
+      gameName: 'Blackjack',
+      modeLabel: broke ? 'Out of chips' : 'Table summary',
+      headline: broke ? 'Out of chips' : roundNet > 0 ? `Won ${money(roundNet)}` : roundNet < 0 ? `Lost ${money(Math.abs(roundNet))}` : 'Push',
+      heroValue: money(st.bank),
+      heroLabel: 'Current chip balance',
+      badge: st.bank >= peak && st.bank > START_BANK ? 'Peak bankroll' : undefined,
+      stats: [
+        { label: 'Peak chips', value: money(peak), accent: true },
+        { label: 'Net vs $1k', value: netStr },
+        { label: 'Last round', value: roundStr },
+      ],
+      text: `VoidLab Blackjack\nBalance ${money(st.bank)} (peak ${money(peak)}) · Net ${netStr} vs ${money(START_BANK)} start.`,
+    })
+  }
+
   const phase = st?.phase ?? 'bet'
   const hole = holdHole || !st?.reveal
   const bettable = !st || canBet(st)
@@ -323,6 +349,9 @@ export function BlackjackGame() {
               {broke ? (
                 <div className="bj-row">
                   <span className="bj-note">You’re out of chips.</span>
+                  <button type="button" className="btn" onClick={openShare}>
+                    Share
+                  </button>
                   <button type="button" className="btn pri" onClick={rebuy}>
                     Rebuy {money(START_BANK)}
                   </button>
@@ -336,6 +365,11 @@ export function BlackjackGame() {
                   </div>
                   <div className="bj-betctl">
                     <b className="bj-betamt">{bet ? money(bet) : 'No bet'}</b>
+                    {phase === 'done' && (
+                      <button type="button" className="btn" onClick={openShare}>
+                        Share
+                      </button>
+                    )}
                     <button type="button" className="btn" onClick={clearBet} disabled={!bet}>
                       Clear <kbd>Bksp</kbd>
                     </button>
@@ -375,6 +409,7 @@ export function BlackjackGame() {
         </CardTable>
       </main>
       <BlackjackRules open={rulesOpen} onClose={() => setRulesOpen(false)} />
+      <ShareModal payload={sharePayload} onClose={() => setSharePayload(null)} />
     </div>
   )
 }
