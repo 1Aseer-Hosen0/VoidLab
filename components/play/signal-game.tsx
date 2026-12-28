@@ -14,6 +14,7 @@ import { Icon, IconSprite } from '@/components/shared/icons'
 import { EndDialog, HelpDialog, NewPuzzleDialog, StatsDialog } from './signal-panels'
 import { ShareModal } from '@/components/share/share-modal'
 import type { SharePayload } from '@/components/share/share-card'
+import { recordResult } from '@/lib/stats/service'
 import {
   BLOCK,
   DX,
@@ -299,6 +300,18 @@ export function SignalGame() {
       const next = withGame({ ...c.s, stats: { ...c.s.stats, [c.m]: res.stats } }, c.m, res.state)
       commit(next)
       persist(next)
+      recordResult({
+        gameId: 'signal',
+        mode: c.m,
+        outcome: 'win',
+        durationMs: Math.round(n.secs * 1000),
+        details: {
+          level: n.level,
+          rating: stars(res.state, c.p.par),
+          secs: n.secs,
+          ...(c.m === 'daily' && n.day != null ? { day: n.day } : {}),
+        },
+      })
       setMsg(`All nodes lit. ${stars(res.state, c.p.par)} of 3 stars.`)
       resetShare()
       if (endTimer.current) clearTimeout(endTimer.current)

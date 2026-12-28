@@ -16,6 +16,7 @@ import { Icon, IconSprite } from '@/components/shared/icons'
 import { EndDialog, HelpDialog, NewGameDialog, SettingsDialog, StatsDialog } from './minesweeper-panels'
 import { ShareModal } from '@/components/share/share-modal'
 import type { SharePayload } from '@/components/share/share-card'
+import { recordResult } from '@/lib/stats/service'
 import {
   HINT_COST,
   LEVELS,
@@ -435,6 +436,18 @@ export function MinesweeperGame() {
       const next = withGame({ ...s, stats: { ...s.stats, [m]: res.stats } }, m, res.state)
       commit(next)
       persist(next)
+      recordResult({
+        gameId: 'minesweeper',
+        mode: m,
+        outcome: res.won ? 'win' : 'loss',
+        durationMs: Math.round(n.secs * 1000),
+        details: {
+          level: res.state.level,
+          secs: n.secs,
+          ...(res.won ? { bv: res.state.bv, rate: res.state.rate } : {}),
+          ...(m === 'daily' && res.state.day != null ? { day: res.state.day } : {}),
+        },
+      })
       clearHint()
       setMsg(res.won ? 'Board cleared.' : 'Boom. You opened a mine.')
       if (res.won) setWinWave(true)

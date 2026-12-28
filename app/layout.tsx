@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Chakra_Petch } from 'next/font/google'
+import { AuthProvider } from '@/components/auth/auth-provider'
+import { StatsRuntime } from '@/components/stats/stats-runtime'
 import './globals.css'
 
 const chakra = Chakra_Petch({
@@ -38,7 +40,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${chakra.variable} ${chakraDisplay.variable} bg-background`}>
-      <body>{children}</body>
+      <body>
+        <AuthProvider>
+          <StatsRuntime />
+          {children}
+        </AuthProvider>
+      </body>
     </html>
   )
 }

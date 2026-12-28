@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 
 import { GameHeader } from './game-header'
 import { ShareModal } from '@/components/share/share-modal'
 import type { SharePayload } from '@/components/share/share-card'
+import { recordResult } from '@/lib/stats/service'
 import { newRun, showMs, submit, type Cell, type NumberState } from '@/games/engines/number-memory-engine'
 import './game.css'
 
@@ -124,6 +125,13 @@ export function NumberMemoryGame() {
       })
       setNewBest(r.state.score > startBestRef.current)
       go('over')
+      recordResult({
+        gameId: 'number-memory',
+        mode: 'solo',
+        outcome: 'score',
+        score: r.state.score,
+        details: { digits: r.state.score, level: r.state.level },
+      })
       setLive(`Not quite. The number was ${[...r.expected].join(' ')}. ${r.state.score ? cleared : ''}`)
     }
   }

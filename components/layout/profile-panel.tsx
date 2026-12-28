@@ -1,11 +1,42 @@
 'use client'
 
 import Link from 'next/link'
-import type { Ref } from 'react'
+import { useState, useSyncExternalStore, type Ref } from 'react'
+import { useAuth } from '@/components/auth/auth-provider'
 import { Icon } from '@/components/shared/icons'
+import { avatarInitial } from '@/lib/auth/validation'
 import { usePlatformStats } from '@/components/stats/use-platform-stats'
 import { fmtMoney, fmtNum, fmtPct } from '@/components/stats/stats-data'
+import {
+  getRuntimeSnapshot,
+  getServerRuntimeSnapshot,
+  subscribeRuntime,
+  type SyncSnapshot,
+} from '@/lib/stats/runtime'
 import type { PlatformSection } from './sidebar'
+
+function syncSummary(sync: SyncSnapshot, hasUser: boolean): string {
+  if (!hasUser) return ''
+  switch (sync.phase) {
+    case 'syncing':
+      return 'Syncing your progress with your account…'
+    case 'offline':
+      return sync.pending > 0
+        ? `Offline. ${sync.pending} ${sync.pending === 1 ? 'session is' : 'sessions are'} saved here and will sync when you reconnect.`
+        : 'Offline. Progress is saved on this device and will sync when you reconnect.'
+    case 'error':
+      return 'Sync failed. Progress is saved on this device and will retry.'
+    case 'auth_required':
+      return 'Your session expired. Sign in again to keep syncing.'
+    case 'paused':
+      return 'Cloud sync is paused for this account.'
+    default:
+      if (sync.pending > 0) {
+        return `${sync.pending} ${sync.pending === 1 ? 'session is' : 'sessions are'} waiting to sync.`
+      }
+      return sync.updatedAt > 0 && sync.phase === 'synced' ? 'Progress is synced to your account.' : ''
+  }
+}
 
 interface ProfilePanelProps {
   active: PlatformSection
@@ -16,6 +47,11 @@ interface ProfilePanelProps {
 
 export function ProfilePanel({ active, open, onClose, closeRef }: ProfilePanelProps) {
   const { stats } = usePlatformStats()
+  const { configured, loading, user, signOut } = useAuth()
+  const runtime = useSyncExternalStore(subscribeRuntime, getRuntimeSnapshot, getServerRuntimeSnapshot)
+  const [busy, setBusy] = useState(false)
+  const syncNote = syncSummary(runtime.sync, Boolean(user))
+  const migrationNeedsConfirm = Boolean(user) && runtime.migration.phase === 'confirm'
 
   const bests: { label: string; value: string }[] = []
   if (stats) {
@@ -37,6 +73,21 @@ export function ProfilePanel({ active, open, onClose, closeRef }: ProfilePanelPr
     if (stats.games.visual.hasData) bests.push({ label: 'Visual Memory', value: `Lv ${stats.games.visual.best}` })
   }
 
+  const handleLogout = async () => {
+    if (busy) return
+    setBusy(true)
+    onClose()
+    try {
+      await signOut()
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const displayName = user ? user.username : 'Guest player'
+  const subline = user ? (user.email ?? 'Signed in') : 'No account needed'
+  const initial = user ? avatarInitial(user.username, 'P') : 'G'
+
   return (
     <aside className={`me${open ? ' open' : ''}`} id="me" aria-label="Your profile">
       <button ref={closeRef} className="x" type="button" aria-label="Close profile" onClick={onClose}>
@@ -44,11 +95,11 @@ export function ProfilePanel({ active, open, onClose, closeRef }: ProfilePanelPr
       </button>
       <div className="who">
         <div className="cut avatar" aria-hidden="true">
-          <span className="in">G</span>
+          <span className="in">{initial}</span>
         </div>
-        <div>
-          <b>Guest player</b>
-          <small>No account needed</small>
+        <div className="who-id">
+          <b>{displayName}</b>
+          <small>{subline}</small>
         </div>
       </div>
       <section className="me-sec">
@@ -100,7 +151,62 @@ export function ProfilePanel({ active, open, onClose, closeRef }: ProfilePanelPr
           </Link>
         )}
       </section>
-      <p className="note">Progress is saved locally in this browser.</p>
+      {!loading && (
+        <section className="me-sec me-account">
+          <h3>Account</h3>
+          {user ? (
+            <>
+              {active !== 'account' && (
+                <Link className="btn me-link" href="/account" onClick={onClose}>
+                  <Icon name="set" />
+                  Account settings
+                </Link>
+              )}
+              {migrationNeedsConfirm && (
+                <p className="note me-sync-note pending">
+                  Guest progress on this device is not linked yet.{' '}
+                  <Link href="/account" onClick={onClose}>
+                    Review in Account settings
+                  </Link>
+                  .
+                </p>
+              )}
+              {syncNote && (
+                <p
+                  className={`note me-sync-note${
+                    runtime.sync.phase === 'offline' || runtime.sync.phase === 'error' || runtime.sync.phase === 'auth_required'
+                      ? ' warn'
+                      : runtime.sync.pending > 0 || runtime.sync.phase === 'syncing'
+                        ? ' pending'
+                        : ' ok'
+                  }`}
+                  role="status"
+                >
+                  {syncNote}
+                </p>
+              )}
+              <button className="btn me-link" type="button" onClick={handleLogout} disabled={busy}>
+                {busy ? 'Logging out…' : 'Log out'}
+              </button>
+            </>
+          ) : configured ? (
+            <>
+              <Link className="btn pri me-link" href="/login" onClick={onClose}>
+                Sign in
+              </Link>
+              <Link className="btn me-link" href="/register" onClick={onClose}>
+                Create account
+              </Link>
+              <p className="note">Progress is saved in this browser only. Sign in to keep it across devices.</p>
+            </>
+          ) : (
+            <p className="note">Accounts are not set up on this deployment yet. Progress stays in this browser.</p>
+          )}
+        </section>
+      )}
+      {!user && (
+        <p className="note me-foot">Progress is saved locally in this browser.</p>
+      )}
     </aside>
   )
 }

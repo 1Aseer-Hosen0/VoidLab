@@ -12,6 +12,7 @@ import { GameHeader } from './game-header'
 import { IconSprite } from '@/components/shared/icons'
 import { ShareModal } from '@/components/share/share-modal'
 import type { SharePayload } from '@/components/share/share-card'
+import { recordResult } from '@/lib/stats/service'
 import {
   LIVES,
   MISSES,
@@ -149,6 +150,13 @@ export function VisualMemoryGame() {
   const finish = (final: VisualState) => {
     go('over')
     setNewBest(final.level > startBestRef.current)
+    recordResult({
+      gameId: 'visual-memory',
+      mode: 'solo',
+      outcome: 'score',
+      score: final.level,
+      details: { level: final.level, found: final.hit },
+    })
     setMsg(
       <>
         Run over at level <b>{final.level}</b>.

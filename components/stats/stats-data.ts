@@ -1,6 +1,8 @@
 import { dailyGames, formatDay, readDailyStatuses, type DailyStatus } from '@/components/day-up/daily'
 import { games, gamesBySlug } from '@/games/registry/game-registry'
 import type { GameGenre } from '@/games/registry/game-types'
+import { getActiveUserId } from '@/lib/stats/service'
+import { readAccountCache, readFrozenBaseline, readImportState, readLocalSessions } from '@/lib/stats/store'
 
 // Lightweight read-only view of every game's localStorage save (keys and shapes mirror the engines).
 // Kept engine-free so platform pages never pull word lists or game logic into their bundle.
@@ -827,29 +829,26 @@ function readBestScore(save: Record<string, unknown> | null): BestScoreStats {
 
 // --- Aggregate builder ---
 
-export function readPlatformStats(now: Date = new Date()): PlatformStats {
+export interface AssembleStatsOptions {
+  now?: Date
+  rawCount: number
+  dailyStatuses: DailyStatus[]
+}
+
+/**
+ * Derives every cross-game total and comparison row from a set of per-game
+ * stats. Shared by the device-local reader and the account/guest selectors so
+ * both experiences stay consistent.
+ */
+export function assemblePlatformStats(
+  stats: PlatformStats['games'],
+  options: AssembleStatsOptions,
+): PlatformStats {
+  const now = options.now ?? new Date()
   const day = dayNumber(now)
-  const dailyStatuses = readDailyStatuses(now)
-
-  const rawByKey: Record<string, Record<string, unknown> | null> = {}
-  let rawCount = 0
-  for (const [slug, key] of Object.entries(STORAGE_KEYS)) {
-    const raw = readRaw(key)
-    if (raw !== null) rawCount++
-    rawByKey[slug] = parseSave(raw)
-  }
-
-  const wordle = readWordleStats(rawByKey.wordle, day)
-  const sudoku = readSudokuStats(rawByKey.sudoku, day)
-  const minesweeper = readMinesweeperStats(rawByKey.minesweeper, day)
-  const signal = readSignalStats(rawByKey.signal, day)
-  const dropfour = readDropFourStats(rawByKey.dropfour, day)
-  const echo = readEchoStats(rawByKey.echo, day)
-  const merge = readMergeStats(rawByKey['2048'])
-  const blackjack = readBlackjackStats(rawByKey.blackjack)
-  const verbal = readBestScore(rawByKey['verbal-memory'])
-  const number = readBestScore(rawByKey['number-memory'])
-  const visual = readBestScore(rawByKey['visual-memory'])
+  const dailyStatuses = options.dailyStatuses
+  const rawCount = options.rawCount
+  const { wordle, sudoku, minesweeper, signal, dropfour, echo, merge, blackjack, verbal, number, visual } = stats
 
   const activeBySlug: Record<string, boolean> = {
     '2048': merge.hasData,
@@ -1091,21 +1090,39 @@ export function readPlatformStats(now: Date = new Date()): PlatformStats {
     genreRows,
     modeCompare,
     activeRuns,
-    games: {
-      wordle,
-      sudoku,
-      minesweeper,
-      signal,
-      dropfour,
-      echo,
-      merge,
-      blackjack,
-      verbal,
-      number,
-      visual,
-    },
+    games: stats,
     activeBySlug,
   }
+}
+
+/** Reads the device-local saves and assembles full platform statistics. */
+export function readPlatformStats(now: Date = new Date()): PlatformStats {
+  const day = dayNumber(now)
+  const dailyStatuses = readDailyStatuses(now)
+
+  const rawByKey: Record<string, Record<string, unknown> | null> = {}
+  let rawCount = 0
+  for (const [slug, key] of Object.entries(STORAGE_KEYS)) {
+    const raw = readRaw(key)
+    if (raw !== null) rawCount++
+    rawByKey[slug] = parseSave(raw)
+  }
+
+  const gameStats: PlatformStats['games'] = {
+    wordle: readWordleStats(rawByKey.wordle, day),
+    sudoku: readSudokuStats(rawByKey.sudoku, day),
+    minesweeper: readMinesweeperStats(rawByKey.minesweeper, day),
+    signal: readSignalStats(rawByKey.signal, day),
+    dropfour: readDropFourStats(rawByKey.dropfour, day),
+    echo: readEchoStats(rawByKey.echo, day),
+    merge: readMergeStats(rawByKey['2048']),
+    blackjack: readBlackjackStats(rawByKey.blackjack),
+    verbal: readBestScore(rawByKey['verbal-memory']),
+    number: readBestScore(rawByKey['number-memory']),
+    visual: readBestScore(rawByKey['visual-memory']),
+  }
+
+  return assemblePlatformStats(gameStats, { now, rawCount, dailyStatuses })
 }
 
 // --- Formatting helpers ---
@@ -1117,6 +1134,18 @@ export function fmtDuration(secs: number): string {
   const rem = s % 60
   const pad = (n: number) => String(n).padStart(2, '0')
   return h > 0 ? `${h}:${pad(m)}:${pad(rem)}` : `${pad(m)}:${pad(rem)}`
+}
+
+/** Formats a millisecond duration as a compact readable span (e.g. "12s", "4m 05s", "1h 12m"). */
+export function fmtDurationMs(ms: number): string {
+  const totalSecs = Math.max(0, Math.round(ms / 1000))
+  const h = Math.floor(totalSecs / 3600)
+  const m = Math.floor((totalSecs % 3600) / 60)
+  const s = totalSecs % 60
+  const pad = (n: number) => String(n).padStart(2, '0')
+  if (h > 0) return `${h}h ${pad(m)}m`
+  if (m > 0) return `${m}m ${pad(s)}s`
+  return `${s}s`
 }
 
 export const fmtNum = (n: number): string => n.toLocaleString('en-US')
@@ -1143,8 +1172,16 @@ export function exportStatsJson(stats: PlatformStats): void {
       rawSaves[slug] = raw
     }
   }
+  const activeUserId = getActiveUserId()
+  const account = activeUserId
+    ? {
+        cache: readAccountCache(activeUserId),
+        importState: readImportState(activeUserId),
+      }
+    : null
   const payload = {
     app: 'VoidLab',
+    schemaVersion: 2,
     exportedAt: new Date().toISOString(),
     day: stats.day + 1,
     summary: {
@@ -1161,6 +1198,9 @@ export function exportStatsJson(stats: PlatformStats): void {
     },
     games: stats.games,
     rawSaves,
+    frozenBaseline: readFrozenBaseline(),
+    sessions: readLocalSessions(),
+    account,
   }
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
   const url = URL.createObjectURL(blob)

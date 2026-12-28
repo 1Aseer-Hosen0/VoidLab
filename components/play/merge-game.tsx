@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from 'react'
 import { GameHeader } from './game-header'
 import { ShareModal } from '@/components/share/share-modal'
 import type { SharePayload } from '@/components/share/share-card'
+import { recordResult } from '@/lib/stats/service'
+import { newUuid } from '@/lib/stats/store'
+import { isUuid } from '@/lib/stats/validators'
 import {
   DIRECTION_NAMES,
   canMove,
@@ -24,14 +27,23 @@ const KEYMAP: Record<string, Direction> = {
   k: 0, l: 1, j: 2, h: 3,
 }
 
+interface Snapshot {
+  st: MergeState
+  runId: string
+  endId: string
+}
+
 interface Game {
   st: MergeState
-  hist: MergeState[]
+  hist: Snapshot[]
   best: number
   gone: GoneTile[]
   animate: boolean
   flashes: { id: number; gain: number }[]
   msg: string
+  /** Stable ids so a finished run is recorded exactly once, even across reloads. */
+  runId: string
+  endId: string
 }
 
 let flashId = 0
@@ -39,21 +51,51 @@ let flashId = 0
 function loadGame(): Game {
   let best = 0
   let st: MergeState | null = null
-  let hist: MergeState[] = []
+  let hist: Snapshot[] = []
+  let runId: string | null = null
+  let endId: string | null = null
   try {
     const o = JSON.parse(localStorage.getItem(KEY) || 'null')
     if (o) {
       best = +o.best || 0
       if (isValidState(o.st)) {
         st = { ...o.st, won: !!o.st.won, keep: !!o.st.keep, over: !canMove(o.st.tiles) }
-        hist = Array.isArray(o.hist) ? o.hist.filter(isValidState) : []
+        runId = isUuid(o.runId) ? o.runId : newUuid()
+        endId = isUuid(o.endId) ? o.endId : newUuid()
+        hist = Array.isArray(o.hist)
+          ? o.hist.flatMap((item: unknown): Snapshot[] => {
+              if (item && typeof item === 'object' && isValidState((item as Snapshot).st)) {
+                const snap = item as Snapshot
+                return [
+                  {
+                    st: snap.st,
+                    runId: isUuid(snap.runId) ? snap.runId : newUuid(),
+                    endId: isUuid(snap.endId) ? snap.endId : newUuid(),
+                  },
+                ]
+              }
+              if (isValidState(item)) return [{ st: item, runId: newUuid(), endId: newUuid() }]
+              return []
+            })
+          : []
       }
     }
   } catch {}
-  return { st: st ?? newGame(), hist, best, gone: [], animate: false, flashes: [], msg: '' }
+  return {
+    st: st ?? newGame(),
+    hist,
+    best,
+    gone: [],
+    animate: false,
+    flashes: [],
+    msg: '',
+    runId: runId ?? newUuid(),
+    endId: endId ?? newUuid(),
+  }
 }
 
-const pushHist = (hist: MergeState[], st: MergeState) => [...hist, st].slice(-100)
+const pushHist = (hist: Snapshot[], g: Game) =>
+  [...hist, { st: g.st, runId: g.runId, endId: g.endId }].slice(-100)
 
 function play(g: Game, d: Direction): Game {
   if (g.st.over || (g.st.won && !g.st.keep)) return g
@@ -62,7 +104,7 @@ function play(g: Game, d: Direction): Game {
   return {
     ...g,
     st: r.state,
-    hist: pushHist(g.hist, g.st),
+    hist: pushHist(g.hist, g),
     best: Math.max(g.best, r.state.score),
     gone: [...g.gone, ...r.gone],
     animate: true,
@@ -73,14 +115,32 @@ function play(g: Game, d: Direction): Game {
 
 function undo(g: Game): Game {
   if (!g.hist.length) return g
-  const st = g.hist[g.hist.length - 1]
-  return { ...g, st, hist: g.hist.slice(0, -1), gone: [], animate: false, msg: `Undone. Score ${st.score}.` }
+  const snap = g.hist[g.hist.length - 1]
+  return {
+    ...g,
+    st: snap.st,
+    hist: g.hist.slice(0, -1),
+    runId: snap.runId,
+    endId: snap.endId,
+    gone: [],
+    animate: false,
+    msg: `Undone. Score ${snap.st.score}.`,
+  }
 }
 
 // a new game can be undone, so a stray key press never costs a run
 function restart(g: Game): Game {
-  const hist = g.st.over || !g.st.score ? [] : pushHist(g.hist, g.st)
-  return { ...g, st: newGame(), hist, gone: [], animate: false, msg: 'New game started.' }
+  const hist = g.st.over || !g.st.score ? [] : pushHist(g.hist, g)
+  return {
+    ...g,
+    st: newGame(),
+    hist,
+    gone: [],
+    animate: false,
+    msg: 'New game started.',
+    runId: newUuid(),
+    endId: newUuid(),
+  }
 }
 
 function tileClass(t: Pick<Tile, 'v'>, extra = '') {
@@ -103,9 +163,18 @@ export function MergeGame() {
 
   useEffect(() => {
     if (!game) return
-    const { st, hist, best } = game
+    const { st, hist, best, runId, endId } = game
     try {
-      localStorage.setItem(KEY, JSON.stringify({ best, st: st.over ? null : st, hist: st.over ? [] : hist.slice(-30) }))
+      localStorage.setItem(
+        KEY,
+        JSON.stringify({
+          best,
+          runId,
+          endId,
+          st: st.over ? null : st,
+          hist: st.over ? [] : hist.slice(-30),
+        }),
+      )
     } catch {}
   }, [game])
 
@@ -171,6 +240,32 @@ export function MergeGame() {
     if (!overlay) return
     ;(win ? keepRef.current : againRef.current)?.focus()
   }, [overlay, win])
+
+  // Record each finished run once. Reaching 2048 is its own milestone; a later
+  // game over after "Keep going" is recorded as a continuation.
+  useEffect(() => {
+    if (!game || !st || !overlay) return
+    const maxTile = Math.max(...st.tiles.map((t) => t.v))
+    if (win) {
+      recordResult({
+        gameId: '2048',
+        mode: 'free',
+        outcome: 'win',
+        score: st.score,
+        details: { maxTile },
+        clientId: game.runId,
+      })
+    } else if (st.over) {
+      recordResult({
+        gameId: '2048',
+        mode: 'free',
+        outcome: 'complete',
+        score: st.score,
+        details: { maxTile, ...(st.won && st.keep ? { continued: true } : {}) },
+        clientId: game.endId,
+      })
+    }
+  }, [game, st, overlay, win])
 
   const top = st ? Math.max(...st.tiles.map((t) => t.v)) : 2
   const canUndo = !!game?.hist.length

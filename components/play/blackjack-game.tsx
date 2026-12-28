@@ -5,6 +5,7 @@ import { GameHeader } from './game-header'
 import { BlackjackRules } from './blackjack-rules'
 import { ShareModal } from '@/components/share/share-modal'
 import type { SharePayload } from '@/components/share/share-card'
+import { recordResult } from '@/lib/stats/service'
 import { CardTable, CardShoe } from '@/components/cards/card-table'
 import { CardHand } from '@/components/cards/card-hand'
 import { CHIP_VALUES, ChipButton, ChipStack } from '@/components/cards/chips'
@@ -63,6 +64,7 @@ export function BlackjackGame() {
   const betRef = useRef(0)
   const busyRef = useRef(false)
   const peakRef = useRef(0)
+  const recordedRoundRef = useRef<Table | null>(null)
   const delays = useRef<Map<number, number>>(new Map())
 
   const commit = (s: Table) => {
@@ -103,6 +105,15 @@ export function BlackjackGame() {
   const finishRound = (s: Table) => {
     peakRef.current = Math.max(peakRef.current, s.bank)
     setPeak(peakRef.current)
+    if (recordedRoundRef.current !== s) {
+      recordedRoundRef.current = s
+      recordResult({
+        gameId: 'blackjack',
+        mode: 'free',
+        outcome: s.net > 0 ? 'win' : s.net < 0 ? 'loss' : 'draw',
+        details: { net: s.net, bet: s.last, bank: s.bank, hands: s.hands.length },
+      })
+    }
     save(s)
     setBetValue(prefill(s))
     setMsg(resultMsg(s) + (s.bank < MIN_BET ? ' You’re out of chips.' : ''))

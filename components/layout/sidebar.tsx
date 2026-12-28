@@ -1,7 +1,12 @@
-import Link from 'next/link'
-import { Icon, type IconName } from '@/components/shared/icons'
+'use client'
 
-export type PlatformSection = 'void' | 'day-up' | 'lab' | 'stats'
+import Link from 'next/link'
+import { useState } from 'react'
+import { useAuth } from '@/components/auth/auth-provider'
+import { Icon, type IconName } from '@/components/shared/icons'
+import { avatarInitial } from '@/lib/auth/validation'
+
+export type PlatformSection = 'void' | 'day-up' | 'lab' | 'stats' | 'account'
 
 const links: { id: PlatformSection; label: string; href: string; icon: IconName }[] = [
   { id: 'void', label: 'Void', href: '/', icon: 'void' },
@@ -10,9 +15,62 @@ const links: { id: PlatformSection; label: string; href: string; icon: IconName 
   { id: 'stats', label: 'Stats', href: '/stats', icon: 'chart' },
 ]
 
-const soon: { label: string; icon: IconName }[] = [
-  { label: 'Settings', icon: 'set' },
-]
+function NavAccount() {
+  const { configured, loading, user, signOut } = useAuth()
+  const [busy, setBusy] = useState(false)
+
+  if (loading) {
+    return <div className="nav-account nav-account-wait" aria-hidden="true" />
+  }
+
+  if (user) {
+    const handleLogout = async () => {
+      if (busy) return
+      setBusy(true)
+      try {
+        await signOut()
+      } finally {
+        setBusy(false)
+      }
+    }
+
+    return (
+      <div className="nav-account">
+        <Link className="nav-ac-user" href="/account">
+          <span className="cut nav-ac-av" aria-hidden="true">
+            <span className="in">{avatarInitial(user.username, 'P')}</span>
+          </span>
+          <span className="nav-ac-id">
+            <b>{user.username}</b>
+            <small>Account settings</small>
+          </span>
+        </Link>
+        <button className="btn nav-ac-btn" type="button" onClick={handleLogout} disabled={busy}>
+          {busy ? 'Logging out…' : 'Log out'}
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <div className="nav-account">
+      <p className="nav-ac-status">Guest mode</p>
+      <p className="nav-ac-note">Your stats and saves stay in this browser.</p>
+      {configured ? (
+        <div className="nav-ac-actions">
+          <Link className="btn pri nav-ac-btn" href="/login">
+            Sign in
+          </Link>
+          <Link className="btn nav-ac-btn" href="/register">
+            Create account
+          </Link>
+        </div>
+      ) : (
+        <p className="nav-ac-note">Accounts are not set up on this deployment yet.</p>
+      )}
+    </div>
+  )
+}
 
 export function Sidebar({ active, inert }: { active: PlatformSection; inert?: boolean }) {
   return (
@@ -30,17 +88,9 @@ export function Sidebar({ active, inert }: { active: PlatformSection; inert?: bo
               </Link>
             </li>
           ))}
-          {soon.map((s) => (
-            <li key={s.label}>
-              <span className="off" aria-disabled="true">
-                <Icon name={s.icon} />
-                <span>{s.label}</span>
-                <small>Soon</small>
-              </span>
-            </li>
-          ))}
         </ul>
       </nav>
+      <NavAccount />
       <p className="tip">
         Press <kbd>/</kbd> to search
       </p>

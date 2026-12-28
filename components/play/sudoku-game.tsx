@@ -6,6 +6,7 @@ import { Icon, IconSprite } from '@/components/shared/icons'
 import { EndDialog, HelpDialog, NewGameDialog, SettingsDialog, StatsDialog } from './sudoku-panels'
 import { ShareModal } from '@/components/share/share-modal'
 import type { SharePayload } from '@/components/share/share-card'
+import { recordResult } from '@/lib/stats/service'
 import {
   DAILY_LEVELS,
   LEVELS,
@@ -175,6 +176,19 @@ export function SudokuGame() {
     })
     commit(next)
     persist(next)
+    recordResult({
+      gameId: 'sudoku',
+      mode: m,
+      outcome: won ? 'win' : 'loss',
+      score: bank ? st.score : 0,
+      durationMs: Math.round(st.secs * 1000),
+      details: {
+        level: st.level,
+        secs: st.secs,
+        points: bank ? st.score : 0,
+        ...(m === 'daily' && st.day !== null ? { day: st.day } : {}),
+      },
+    })
     if (won) setWinWave(true)
     if (endTimer.current) clearTimeout(endTimer.current)
     endTimer.current = setTimeout(

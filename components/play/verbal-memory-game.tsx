@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { GameHeader } from './game-header'
 import { ShareModal } from '@/components/share/share-modal'
 import type { SharePayload } from '@/components/share/share-card'
+import { recordResult } from '@/lib/stats/service'
 import { LIVES, answer, newRun, type Choice, type VerbalState } from '@/games/engines/verbal-memory-engine'
 import './game.css'
 
@@ -83,6 +84,13 @@ export function VerbalMemoryGame() {
       }
       setNewBest(isBest)
       commit(next, 'over')
+      recordResult({
+        gameId: 'verbal-memory',
+        mode: 'solo',
+        outcome: 'score',
+        score: next.score,
+        details: { score: next.score, top: next.top, shown: next.shown },
+      })
       setLive(`Run over. Score ${next.score}.${isBest ? ' New best.' : ''}`)
       return
     }

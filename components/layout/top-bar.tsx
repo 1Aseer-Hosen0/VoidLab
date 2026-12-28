@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import type { Ref, RefObject } from 'react'
+import { useAuth } from '@/components/auth/auth-provider'
 import { Icon } from '@/components/shared/icons'
+import { avatarInitial } from '@/lib/auth/validation'
 
 interface TopBarProps {
   query?: string
@@ -13,6 +15,10 @@ interface TopBarProps {
 }
 
 export function TopBar({ query, onQueryChange, onSurprise, onOpenProfile, profileOpen, searchRef, avatarRef }: TopBarProps) {
+  const { loading, user } = useAuth()
+  const initial = loading ? '…' : avatarInitial(user?.username, 'P')
+  const label = user ? `Open profile menu for ${user.username}` : 'Open profile'
+
   return (
     <header className="bar">
       <img className="mlogo" src="/logo/voidlab-wordmark.png" alt="VoidLab" width={400} height={51} />
@@ -46,12 +52,12 @@ export function TopBar({ query, onQueryChange, onSurprise, onOpenProfile, profil
         ref={avatarRef}
         className="cut av"
         type="button"
-        aria-label="Open profile"
+        aria-label={label}
         aria-expanded={profileOpen}
         aria-controls="me"
         onClick={onOpenProfile}
       >
-        <span className="in">G</span>
+        <span className="in">{initial}</span>
       </button>
     </header>
   )

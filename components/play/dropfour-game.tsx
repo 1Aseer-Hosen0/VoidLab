@@ -6,6 +6,7 @@ import { Icon, IconSprite } from '@/components/shared/icons'
 import { EndDialog, HelpDialog, StatsDialog, type EndResult, type ShareState } from './dropfour-panels'
 import { ShareModal } from '@/components/share/share-modal'
 import type { SharePayload } from '@/components/share/share-card'
+import { recordResult } from '@/lib/stats/service'
 import {
   OPPONENTS,
   OPPONENT_KEYS,
@@ -205,6 +206,12 @@ export function DropFourGame() {
       practice: recorded,
     }
     commit(next)
+    recordResult({
+      gameId: 'dropfour',
+      mode: 'practice',
+      outcome: status === 'won' ? 'win' : status === 'lost' ? 'loss' : 'draw',
+      details: { opponent: p.opp, assisted: p.assisted },
+    })
     const name = OPPONENTS[p.opp].name
     say(status === 'won' ? 'You win' : status === 'lost' ? `${name} wins` : 'Draw')
     clearEndTimer()
@@ -261,7 +268,14 @@ export function DropFourGame() {
     let stats = s.stats
     if (r.status === 'solved' && !nextDaily.recorded) {
       nextDaily = { ...nextDaily, recorded: true }
-      stats = recordDaily(stats, day, attemptsUsed(nextDaily))
+      const usedAttempts = attemptsUsed(nextDaily)
+      stats = recordDaily(stats, day, usedAttempts)
+      recordResult({
+        gameId: 'dropfour',
+        mode: 'daily',
+        outcome: 'win',
+        details: { attempts: usedAttempts, first: usedAttempts === 1, day },
+      })
     }
     // Saved before the discs fall, so a reload or a tab switch cannot take a move back.
     commit({ ...s, daily: nextDaily, stats })

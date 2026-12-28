@@ -6,6 +6,7 @@ import { Icon, IconSprite } from '@/components/shared/icons'
 import { HelpDialog, SettingsDialog, StatsDialog, StatsView } from './wordle-panels'
 import { ShareModal } from '@/components/share/share-modal'
 import type { SharePayload } from '@/components/share/share-card'
+import { recordResult } from '@/lib/stats/service'
 import {
   MAX_HINTS,
   TRIES,
@@ -214,6 +215,12 @@ export function WordleGame() {
     }
     persist(next)
     commit(next)
+    recordResult({
+      gameId: 'wordle',
+      mode: m,
+      outcome: won ? 'win' : 'loss',
+      details: { tries, ...(m === 'daily' ? { day: state.day } : {}) },
+    })
     if (revealTimer.current) clearTimeout(revealTimer.current)
     setRevealRow(-1)
     if (won) {

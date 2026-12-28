@@ -26,6 +26,9 @@ export type IconName =
   | 'mine'
   | 'left'
   | 'right'
+  | 'eye'
+  | 'eye-off'
+  | 'arrow-left'
 
 export function IconSprite() {
   return (
@@ -58,6 +61,9 @@ export function IconSprite() {
         <symbol id="i-mine" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="currentColor" /><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3" /></symbol>
         <symbol id="i-left" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2-5M5 3v5h5" /></symbol>
         <symbol id="i-right" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-5M19 3v5h-5" /></symbol>
+        <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" /><circle cx="12" cy="12" r="2.6" /></symbol>
+        <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M4 4l16 16M9.8 6.3A9.7 9.7 0 0 1 12 6c6 0 9.5 6 9.5 6a15.6 15.6 0 0 1-3.3 3.8M6.2 8.1A16.3 16.3 0 0 0 2.5 12s3.5 6 9.5 6c1.2 0 2.3-.2 3.3-.6" /><path d="M10.2 10.2a2.6 2.6 0 0 0 3.6 3.6" /></symbol>
+        <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" /></symbol>
       </defs>
     </svg>
   )

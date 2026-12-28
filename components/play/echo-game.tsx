@@ -6,8 +6,10 @@ import { Icon, IconSprite } from '@/components/shared/icons'
 import { EndDialog, HelpDialog, LevelsDialog, StatsDialog, type EndResult, type ShareState } from './echo-panels'
 import { ShareModal } from '@/components/share/share-modal'
 import type { SharePayload } from '@/components/share/share-card'
+import { recordResult } from '@/lib/stats/service'
 import {
   ARROW,
+  CAMPAIGN_COUNT,
   MAX_LEVEL_INDEX,
   MAX_LEVEL_NUMBER,
   MAX_TICKS,
@@ -164,6 +166,22 @@ export function EchoGame() {
       next = { ...s, cur, stars: { ...s.stars, [String(s.level)]: Math.max(s.stars[String(s.level)] ?? 0, n) } }
     }
     commit(next)
+    if (m === 'daily') {
+      recordResult({
+        gameId: 'echo',
+        mode: 'daily',
+        outcome: 'win',
+        details: { day: todayRef.current, stars: n },
+      })
+    } else {
+      const levelIndex = s.level
+      recordResult({
+        gameId: 'echo',
+        mode: levelIndex < CAMPAIGN_COUNT ? 'campaign' : 'endless',
+        outcome: 'win',
+        details: { level: levelIndex + 1, stars: n },
+      })
+    }
     say(`Exit reached. ${n} of 3 stars.`)
 
     // The dialog waits a beat so the final move is visible. It only opens if this same run is still on screen.

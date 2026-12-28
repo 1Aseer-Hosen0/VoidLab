@@ -1,0 +1,65 @@
+/* Account settings page (/account). Uses shared form styles from app/(auth)/auth.css. */
+
+.acct{display:grid;gap:28px;min-width:0}
+.acct-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px 28px}
+.acct-head>div:first-child{flex:1 1 320px;min-width:0}
+.acct-head .lead{max-width:56ch}
+.acct-msg{margin-top:-16px}
+.acct-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,0.9fr);gap:16px;align-items:start}
+.acct-col{display:grid;gap:16px;min-width:0}
+.acct-card{--c0:16px}
+.acct-card>.in{display:grid;gap:18px;padding:22px}
+.acct-who{display:flex;align-items:center;gap:14px;min-width:0}
+.acct-who b{display:block;font-size:19px;font-weight:600;overflow-wrap:anywhere}
+.acct-who small{display:block;color:var(--tx2);font-size:13px;overflow-wrap:anywhere}
+.acct-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.acct-tag{display:inline-flex;align-items:center;height:24px;padding:0 8px;border:1px solid var(--line);font-size:12px;font-weight:500;color:var(--tx2)}
+.acct-tag.ok{border-color:var(--ok);color:var(--ok)}
+.acct-tag.warn{border-color:var(--bad);color:var(--bad)}
+.acct-tag.warn::before{content:"";width:6px;height:6px;background:currentColor;margin-right:6px}
+.acct-joined{font-size:13px;color:var(--tx2)}
+.acct-inline{display:grid;gap:10px;justify-items:start}
+.acct-card-head{display:grid;gap:6px}
+.acct-card-head h2{font:italic 700 24px/1.1 var(--fd)}
+.acct-card-head p{margin:0;color:var(--tx2);font-size:14px;line-height:1.5;max-width:58ch}
+.acct-actions{display:flex;flex-wrap:wrap;gap:10px}
+.acct-actions .btn:disabled{opacity:.6;cursor:progress}
+.acct-ended{justify-items:start}
+.acct-ended h1{font:italic 700 clamp(30px,4vw,42px)/1 var(--fd)}
+.acct-card .au-inline-form{align-items:flex-start}
+.acct-card .au-inline-form .au-submit-inline{align-self:flex-end}
+
+/* status rows shared by sync + migration sections */
+.acct-status{display:grid;gap:6px}
+.acct-status-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.acct-dot{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--tx)}
+.acct-dot::before{content:"";width:8px;height:8px;background:var(--tx2);flex:none}
+.acct-dot.ok::before{background:var(--ok)}
+.acct-dot.ok{color:var(--ok)}
+.acct-dot.warn::before{background:var(--bad)}
+.acct-dot.warn{color:var(--bad)}
+.acct-dot.pending::before{background:var(--acc)}
+.acct-dot.pending{color:var(--acc)}
+.acct-detail{font-size:13px;color:var(--tx2);line-height:1.45;overflow-wrap:anywhere}
+.acct-toggle-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.acct-toggle-row>div{display:grid;gap:4px;min-width:0}
+.acct-toggle-row b{font-size:15px;font-weight:600}
+.acct-toggle-row small{font-size:13px;color:var(--tx2);line-height:1.45}
+.acct-switch{position:relative;flex:none;width:46px;height:26px;border:1px solid var(--line);background:var(--s2);transition:border-color .15s,background .15s}
+.acct-switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;background:var(--tx2);transition:translate .15s,background .15s}
+.acct-switch[aria-checked="true"]{border-color:var(--acc);background:var(--accs)}
+.acct-switch[aria-checked="true"]::after{translate:20px 0;background:var(--acc)}
+.acct-switch:disabled{opacity:.6;cursor:progress}
+.acct-list{list-style:none;padding:0;display:grid;gap:2px}
+.acct-list li{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.acct-list li:last-child{border-bottom:0}
+.acct-list span{color:var(--tx2)}
+.acct-list b{font-weight:600;font-variant-numeric:tabular-nums}
+
+@media(max-width:980px){
+  .acct-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:520px){
+  .acct-card>.in{padding:18px 16px}
+  .acct-actions .btn{width:100%;justify-content:center}
+}
