@@ -29,7 +29,7 @@ function readField(formData: FormData, key: string): string {
   return typeof value === 'string' ? value : ''
 }
 
-export async function signOutAction(): Promise<void> {
+export async function signOutAction(redirectTo?: string): Promise<void> {
   const supabase = await createSupabaseServerClient()
   if (supabase) {
     try {
@@ -39,7 +39,7 @@ export async function signOutAction(): Promise<void> {
       // Cookies are cleared below by redirecting; the proxy refreshes auth state.
     }
   }
-  redirect('/')
+  redirect(sanitizeNextPath(redirectTo, '/'))
 }
 
 export async function signUpAction(_prev: AuthActionState, formData: FormData): Promise<AuthActionState> {

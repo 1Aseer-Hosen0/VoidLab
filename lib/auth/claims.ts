@@ -25,6 +25,21 @@ function readUsername(claims: ClaimsLike): string | null {
   return null
 }
 
+/**
+ * Supabase lists the linked identity providers in `app_metadata.providers`.
+ * Only treat an account as OAuth-only when that list is present and excludes
+ * `email`; missing metadata falls back to the safer "has a password" state.
+ */
+function readHasPassword(claims: ClaimsLike): boolean {
+  const app = claims.app_metadata
+  if (app && typeof app === 'object') {
+    const meta = app as Record<string, unknown>
+    if (Array.isArray(meta.providers)) return meta.providers.includes('email')
+    if (typeof meta.provider === 'string') return meta.provider === 'email'
+  }
+  return true
+}
+
 /** Builds the client auth user from verified JWT claims plus optional profile data. */
 export function userFromClaims(claims: unknown, overrides: UserOverrides = {}): AuthUser | null {
   if (!claims || typeof claims !== 'object') return null
@@ -49,6 +64,7 @@ export function userFromClaims(claims: unknown, overrides: UserOverrides = {}): 
     email,
     username,
     emailVerified,
+    hasPassword: readHasPassword(c),
     profileMissing: overrides.profileMissing,
     createdAt: overrides.createdAt ?? (typeof c.created_at === 'string' ? c.created_at : null),
   }

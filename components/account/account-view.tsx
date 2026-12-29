@@ -99,6 +99,7 @@ export function AccountView({
   const syncState = syncStatus(sync)
   const migrationState = migrationStatus(migration)
   const ready = Boolean(user)
+  const passwordKnown = user ? user.hasPassword : hasPassword
 
   const handleToggleSync = async () => {
     if (toggleBusy) return
@@ -286,13 +287,13 @@ export function AccountView({
                   <div className="in">
                     <div className="acct-card-head">
                       <h2 id="acct-password-title">Password</h2>
-                      {hasPassword ? (
+                      {passwordKnown ? (
                         <p>Changing your password keeps this device signed in and signs out other sessions on your next visit.</p>
                       ) : (
                         <p>You sign in with Google. Set a password to also sign in with your email and password.</p>
                       )}
                     </div>
-                    {hasPassword ? <ChangePasswordForm /> : <SetPasswordForm />}
+                    {passwordKnown ? <ChangePasswordForm /> : <SetPasswordForm />}
                   </div>
                 </section>
               </div>

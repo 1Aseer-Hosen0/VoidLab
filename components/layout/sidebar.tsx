@@ -6,13 +6,14 @@ import { useAuth } from '@/components/auth/auth-provider'
 import { Icon, type IconName } from '@/components/shared/icons'
 import { avatarInitial } from '@/lib/auth/validation'
 
-export type PlatformSection = 'void' | 'day-up' | 'lab' | 'stats' | 'account'
+export type PlatformSection = 'void' | 'day-up' | 'lab' | 'stats' | 'settings' | 'account'
 
 const links: { id: PlatformSection; label: string; href: string; icon: IconName }[] = [
   { id: 'void', label: 'Void', href: '/', icon: 'void' },
   { id: 'day-up', label: 'Day Up', href: '/day-up', icon: 'sun' },
   { id: 'lab', label: 'Lab', href: '/lab', icon: 'grid' },
   { id: 'stats', label: 'Stats', href: '/stats', icon: 'chart' },
+  { id: 'settings', label: 'Settings', href: '/settings', icon: 'set' },
 ]
 
 function NavAccount() {

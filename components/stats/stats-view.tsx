@@ -9,6 +9,7 @@ import { STATE_LABEL } from '@/components/day-up/daily'
 import { Icon } from '@/components/shared/icons'
 import { gameHref, gamesBySlug } from '@/games/registry/game-registry'
 import { avatarInitial } from '@/lib/auth/validation'
+import { usePrefs } from '@/lib/settings/use-prefs'
 import { requestSync, type MigrationSnapshot, type SyncSnapshot } from '@/lib/stats/runtime'
 import type { ActivitySummary } from '@/lib/stats/selectors'
 import { GenreCoverageBars, ModeSplitBar, StreakChart, WinRateChart } from './stats-charts'
@@ -399,6 +400,7 @@ function ActivityPanel({ activity, note }: { activity: ActivitySummary; note: st
 export function StatsView() {
   const { stats, mode, account, guestActivity, guestSessionCount, runtime, refresh } = usePlatformStats()
   const { configured, user } = useAuth()
+  const prefs = usePrefs()
   const [filter, setFilter] = useState<GameFilter>('all')
   const isAccount = mode === 'account'
 
@@ -823,7 +825,15 @@ export function StatsView() {
                           : `${fmtNum(guestSessionCount)} local ${guestSessionCount === 1 ? 'round' : 'rounds'} recorded`}
                       </span>
                     </div>
-                    <ActivityPanel activity={activity} note={activityNote} />
+                    {prefs.track ? (
+                      <ActivityPanel activity={activity} note={activityNote} />
+                    ) : (
+                      <p className="st-empty-note st-activity-off">
+                        Play-day recording is off, so the activity calendar is hidden. Your totals and
+                        finished rounds are still kept.{' '}
+                        <Link href="/settings#privacy">Turn it on in Settings</Link>.
+                      </p>
+                    )}
                   </section>
                 )}
 

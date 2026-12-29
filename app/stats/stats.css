@@ -50,6 +50,8 @@
 .st-panel-title{font:italic 700 20px/1.1 var(--fd)}
 .st-two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .st-empty-note{color:var(--tx2);font-size:14px;line-height:1.5;padding:14px;background:var(--s2);border:1px solid var(--line)}
+.st-activity-off a{color:var(--acc);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.st-activity-off a:hover{color:#d7ff75}
 .st-caption{color:var(--tx2);font-size:13px;line-height:1.45}
 
 /* tables */

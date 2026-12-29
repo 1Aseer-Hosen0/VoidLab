@@ -71,9 +71,19 @@ describe('userFromClaims (session state derived from verified claims)', () => {
       email: 'Player@Example.com',
       username: 'pixel_pilot',
       emailVerified: true,
+      hasPassword: true,
       profileMissing: undefined,
       createdAt: '2026-01-02T03:04:05Z',
     })
+  })
+
+  it('derives hasPassword from linked identity providers', () => {
+    expect(userFromClaims({ sub: USER_ID, app_metadata: { providers: ['email'] } })?.hasPassword).toBe(true)
+    expect(userFromClaims({ sub: USER_ID, app_metadata: { providers: ['google'] } })?.hasPassword).toBe(false)
+    expect(userFromClaims({ sub: USER_ID, app_metadata: { providers: ['google', 'email'] } })?.hasPassword).toBe(true)
+    expect(userFromClaims({ sub: USER_ID, app_metadata: { provider: 'google' } })?.hasPassword).toBe(false)
+    // Missing metadata is treated as password-capable so nobody is offered the wrong form.
+    expect(userFromClaims({ sub: USER_ID })?.hasPassword).toBe(true)
   })
 
   it('returns null without a subject claim', () => {

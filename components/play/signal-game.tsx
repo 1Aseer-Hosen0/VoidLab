@@ -632,7 +632,7 @@ export function SignalGame() {
             </div>
             <div>
               <small>Time</small>
-              <b>{fmt(st.secs)}</b>
+              <b data-vl-time>{fmt(st.secs)}</b>
             </div>
           </div>
           <div className="sg-tools">

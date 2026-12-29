@@ -776,7 +776,7 @@ export function SudokuGame() {
           </div>
           <div className="st">
             <small>Time</small>
-            <b>{fmt(st.secs)}</b>
+            <b data-vl-time>{fmt(st.secs)}</b>
             <button
               type="button"
               className="pz"

@@ -801,7 +801,7 @@ export function MinesweeperGame() {
           </div>
           <div className="st">
             <small>Time</small>
-            <b>{fmt(st.secs)}</b>
+            <b data-vl-time>{fmt(st.secs)}</b>
           </div>
           <span className="ms-gap" aria-hidden="true" />
           <button

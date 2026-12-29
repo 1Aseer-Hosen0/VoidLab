@@ -46,3 +46,8 @@ a.cut:hover,button.cut:hover:not(:disabled),.cut:focus-visible{background:var(--
 .btn.pri .i{fill:currentColor;width:14px;height:14px}
 
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Site preferences (voidlab:prefs), applied by the head bootstrap script and runtime. */
+:root.vl-contrast{--tx2:#cbd4c8!important;--tx3:#99a396!important;--line:#53664f!important}
+:root.vl-still *:not(.drain),:root.vl-still *:not(.drain)::before,:root.vl-still *:not(.drain)::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+:root.vl-notime [data-vl-time]{visibility:hidden!important}

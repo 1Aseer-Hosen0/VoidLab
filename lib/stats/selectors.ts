@@ -23,6 +23,7 @@ import {
   type WordleStats,
 } from '@/components/stats/stats-data'
 import { gamesBySlug } from '@/games/registry/game-registry'
+import { HISTORY_CLEARED_KEY } from '@/lib/settings/prefs'
 import { ensureFrozenBaseline } from './bootstrap'
 import {
   GAME_IDS,
@@ -38,6 +39,7 @@ import {
   readAccountCache,
   readFrozenBaseline,
   readImportState,
+  readJson,
   readLocalSessions,
   type CachedAchievement,
 } from './store'
@@ -834,8 +836,18 @@ const addDays = (d: Date, n: number): Date => {
 }
 
 export function buildActivity(sessions: GameSession[], now: Date = new Date(), maxDaily = 14): ActivitySummary {
+  // Clearing play history records a watermark; sessions finished before it stay
+  // in totals and saves but drop out of the calendar.
+  const cleared = readJson<unknown>(HISTORY_CLEARED_KEY, null)
+  const clearedAtRaw =
+    cleared && typeof cleared === 'object' && typeof (cleared as { at?: unknown }).at === 'string'
+      ? Date.parse((cleared as { at: string }).at)
+      : NaN
+  const hideBefore = Number.isFinite(clearedAtRaw) ? clearedAtRaw : null
+
   const counts = new Map<string, number>()
   for (const s of sessions) {
+    if (hideBefore !== null && Date.parse(s.endedAt) < hideBefore) continue
     const key = localDateKey(new Date(s.endedAt))
     counts.set(key, (counts.get(key) ?? 0) + 1)
   }

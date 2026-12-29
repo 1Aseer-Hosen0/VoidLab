@@ -1,3 +1,4 @@
+import { HISTORY_CLEARED_KEY } from '@/lib/settings/prefs'
 import {
   emptyBaselines,
   type FrozenBaseline,
@@ -111,7 +112,9 @@ export function notifyStatsChange(): void {
 export function subscribeStatsChanges(listener: () => void): () => void {
   if (!hasWindow()) return () => {}
   const onStorage = (event: StorageEvent) => {
-    if (event.key === null || event.key.startsWith('voidlab:stats:')) listener()
+    if (event.key === null || event.key.startsWith('voidlab:stats:') || event.key === HISTORY_CLEARED_KEY) {
+      listener()
+    }
   }
   window.addEventListener(STATS_CHANGE_EVENT, listener)
   window.addEventListener('storage', onStorage)

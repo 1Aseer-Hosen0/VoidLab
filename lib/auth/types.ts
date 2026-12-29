@@ -5,6 +5,8 @@ export interface AuthUser {
   email: string | null
   username: string
   emailVerified: boolean
+  /** False for OAuth-only accounts that have no email/password identity yet. */
+  hasPassword: boolean
   /** True when the profile row could not be loaded (e.g. offline); username is a fallback. */
   profileMissing?: boolean
   createdAt?: string | null

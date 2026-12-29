@@ -42,6 +42,7 @@ export interface FakeAnchor {
   tagName: string
   href: string
   download: string
+  style: Record<string, string>
   clickCount: number
   removed: boolean
   click: () => void
@@ -119,6 +120,7 @@ export function installBrowser(): FakeBrowser {
         tagName: tag.toUpperCase(),
         href: '',
         download: '',
+        style: {},
         clickCount: 0,
         removed: false,
         click() {

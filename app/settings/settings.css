@@ -1,0 +1,104 @@
+/* Settings page (/settings). Flat rows, square controls, one accent per state.
+   Builds on platform.css (shell, .me panel, .scroll) and auth.css (account forms). */
+
+/* --------------------------------------------------------------------------
+   Page column inside the shell scroller
+   -------------------------------------------------------------------------- */
+.shell-settings .wrap{display:block;max-width:760px;min-width:0;margin-inline:auto;padding-bottom:40vh}
+.shell-settings .scroll{padding-top:28px}
+.stg{display:grid;gap:36px;min-width:0}
+.stg h1{max-width:none;font-size:clamp(34px,3.6vw,40px)}
+.stg section{min-width:0;scroll-margin-top:20px}
+.stg h2{margin-bottom:10px;font:italic 700 24px/1.1 var(--fd)}
+.stg .mute{color:var(--tx2);font-size:14px;line-height:1.45}
+
+/* --------------------------------------------------------------------------
+   Groups and rows
+   -------------------------------------------------------------------------- */
+.stg .group{min-width:0;background:var(--s1);border:1px solid var(--line)}
+.stg .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding:14px 16px}
+.stg .row+.row{border-top:1px solid var(--line)}
+.stg .row>div:first-child{flex:1;min-width:200px}
+.stg .row b{font-weight:600}
+.stg .row.stack{display:grid;gap:12px}
+.stg .row.stack>div:first-child{min-width:0}
+.stg .row.stack>.au-form{width:100%;max-width:440px}
+.stg .row.stack .au-form-actions{margin-top:2px}
+.stg .row.stack .au-done{max-width:440px}
+
+/* --------------------------------------------------------------------------
+   Switches
+   -------------------------------------------------------------------------- */
+/* The control is 52x44 (minimum tap target); the track is the 52x28 box
+   painted by ::before so the switch still reads at the prototype's size. */
+.stg .sw{position:relative;flex:none;width:52px;height:44px;padding:0;background:none;border:0;cursor:pointer}
+.stg .sw::before{content:"";position:absolute;left:0;right:0;top:50%;height:28px;translate:0 -50%;background:var(--s3);transition:background .15s}
+.stg .sw i{position:absolute;left:3px;top:11px;width:22px;height:22px;background:var(--tx2);transition:translate .15s,background .15s}
+.stg .sw[aria-checked="true"]::before{background:var(--accs)}
+.stg .sw[aria-checked="true"] i{translate:24px 0;background:var(--acc)}
+.stg .sw:hover::before{outline:1px solid var(--tx3);outline-offset:2px}
+.stg .sw:focus-visible{outline:none}
+.stg .sw:focus-visible::before{outline:2px solid var(--acc);outline-offset:2px}
+
+/* --------------------------------------------------------------------------
+   Inputs, selects, sliders, buttons
+   -------------------------------------------------------------------------- */
+.stg .acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.stg .acts input[type="text"],.stg .row>select{font:inherit;font-size:15px;height:44px;max-width:100%;padding:0 12px;color:var(--tx);background:var(--s2);border:1px solid var(--line);border-radius:0}
+.stg .acts input[type="text"]{flex:0 1 200px;width:200px;min-width:0}
+.stg .acts input[type="text"]:hover,.stg .row>select:hover{border-color:var(--tx3)}
+.stg .acts input[type="text"]:focus,.stg .row>select:focus{border-color:var(--acc);outline:0}
+.stg .acts input[type="text"]::placeholder{color:var(--tx3)}
+.stg .row>input[type="range"]{width:180px;max-width:100%;height:44px;margin:0;accent-color:var(--acc);cursor:pointer;background:none;border:0;padding:0}
+.stg .btn{flex:none;justify-content:center}
+.stg .btn:disabled{opacity:.5;cursor:progress}
+.stg .btn.danger:hover{border-color:var(--bad);color:var(--bad)}
+.stg .btn.danger[data-armed]{border-color:var(--bad);color:var(--bad)}
+
+/* --------------------------------------------------------------------------
+   Shortcuts table
+   -------------------------------------------------------------------------- */
+.stg table{width:100%;border-collapse:collapse;font-size:14px}
+.stg td{padding:10px 16px;border-top:1px solid var(--line);vertical-align:top}
+.stg tr:first-child td{border-top:0}
+.stg td:first-child{font-weight:600;white-space:nowrap}
+.stg td:last-child{color:var(--tx)}
+.stg kbd{font:inherit;font-size:12px;line-height:1.5;padding:0 6px;border:1px solid var(--line);color:var(--tx2);white-space:nowrap}
+
+/* --------------------------------------------------------------------------
+   Section menu (replaces the profile panel in the right column)
+   -------------------------------------------------------------------------- */
+.stg-nav{gap:18px}
+.stg-nav-head h3{margin-bottom:4px}
+.stg-nav-head .note{margin-top:0}
+.stg-nav nav{min-width:0}
+.stg-nav-list{display:grid;gap:2px;padding:0;list-style:none}
+.stg-nav-list a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-left:3px solid transparent;color:var(--tx2);font-size:14px;font-weight:500;transition:background .15s,color .15s,border-color .15s}
+.stg-nav-list a:hover{background:var(--s2);color:var(--tx)}
+.stg-nav-list a.on{border-left-color:var(--acc);background:var(--accs);color:var(--tx);font-weight:600}
+
+/* --------------------------------------------------------------------------
+   Toast (fixed above the shell, mirrors the prototype's status chip)
+   -------------------------------------------------------------------------- */
+.stg-toast{position:fixed;left:50%;top:68px;z-index:50;width:max-content;max-width:min(92vw,520px);padding:10px 16px;background:var(--tx);color:var(--bg);font-size:14px;font-weight:600;text-align:center;opacity:0;pointer-events:none;translate:-50% -8px;transition:opacity .15s,translate .15s}
+.stg-toast.on{opacity:1;translate:-50% 0}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+@media(max-width:1179px){
+ .stg-nav{gap:18px}
+}
+@media(max-width:760px){
+ .shell-settings .scroll{padding-top:24px}
+ .shell-settings .wrap{padding-bottom:30vh}
+ .stg{gap:32px}
+ .stg td{padding:10px 12px}
+ .stg td:first-child{white-space:normal}
+}
+@media(max-width:560px){
+ .stg .row{padding:14px}
+ .stg .row>div:first-child{min-width:100%}
+ .stg .acts input[type="text"]{flex:1 1 140px;width:auto}
+ .stg .row.stack>.au-form{max-width:none}
+}

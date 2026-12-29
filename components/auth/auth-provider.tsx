@@ -15,7 +15,8 @@ interface AuthContextValue {
   user: AuthUser | null
   isGuest: boolean
   refreshUser: () => Promise<void>
-  signOut: () => Promise<void>
+  /** Signs out and sends the visitor to `redirectTo` (defaults to the home page). */
+  signOut: (redirectTo?: string) => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -155,7 +156,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await loadUser()
   }, [loadUser])
 
-  const signOut = useCallback(async () => {
+  const signOut = useCallback(async (redirectTo?: string) => {
+    const target = redirectTo || '/'
     const previous = lastUserId.current ?? user?.id ?? null
     const supabase = getSupabaseBrowserClient()
     let serverFallback = false
@@ -167,17 +169,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     }
     if (serverFallback) {
-      // Server action clears cookies and redirects home.
+      // Server action clears cookies and redirects (Settings passes its own path).
       if (previous) clearAccountCache(previous)
-      await signOutAction()
+      await signOutAction(target)
       return
     }
     if (previous) clearAccountCache(previous)
     lastUserId.current = null
     setUser(null)
     router.refresh()
-    router.push('/')
-  }, [router, user?.id])
+    // Staying on the same page (e.g. signing out from Settings) needs no navigation.
+    if (target !== pathname) router.push(target)
+  }, [pathname, router, user?.id])
 
   const value = useMemo<AuthContextValue>(
     () => ({

@@ -21,9 +21,21 @@ export interface ShellTools {
   openGame: (pool: GameDefinition[]) => string | null
 }
 
+export interface ShellPanelState {
+  open: boolean
+  onClose: () => void
+  closeRef: RefObject<HTMLButtonElement | null>
+}
+
 interface PlatformShellProps {
   active: PlatformSection
   search?: ShellSearch
+  /** Custom right-hand panel; rendered instead of the profile panel. */
+  panel?: (state: ShellPanelState) => ReactNode
+  /** Extra class on the shell root, for page-specific layout tweaks. */
+  shellClass?: string
+  /** Panel name used in the mobile avatar button label (default: profile). */
+  panelName?: string
   children: (tools: ShellTools) => ReactNode
 }
 
@@ -46,7 +58,7 @@ function isTypingTarget(el: Element | null) {
   )
 }
 
-export function PlatformShell({ active, search, children }: PlatformShellProps) {
+export function PlatformShell({ active, search, panel, shellClass, panelName, children }: PlatformShellProps) {
   const router = useRouter()
   const [message, setMessage] = useState('')
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -134,7 +146,7 @@ export function PlatformShell({ active, search, children }: PlatformShellProps) 
   return (
     <>
       <IconSprite />
-      <div className="shell">
+      <div className={shellClass ? `shell ${shellClass}` : 'shell'}>
         <Sidebar active={active} inert={drawerOpen} />
         <main inert={drawerOpen}>
           <TopBar
@@ -145,12 +157,17 @@ export function PlatformShell({ active, search, children }: PlatformShellProps) 
             profileOpen={drawerOpen}
             searchRef={searchRef}
             avatarRef={avatarRef}
+            panelName={panelName}
           />
           <div className="scroll" tabIndex={-1}>
             <div className="wrap">{children({ message, announce, openGame })}</div>
           </div>
         </main>
-        <ProfilePanel active={active} open={drawerOpen} onClose={() => setDrawer(false)} closeRef={closeRef} />
+        {panel ? (
+          panel({ open: drawerOpen, onClose: () => setDrawer(false), closeRef })
+        ) : (
+          <ProfilePanel active={active} open={drawerOpen} onClose={() => setDrawer(false)} closeRef={closeRef} />
+        )}
         <div className="scrim" hidden={!drawerOpen} onClick={() => setDrawer(false)} aria-hidden="true" />
       </div>
       <p className="sr" role="status" aria-live="polite">

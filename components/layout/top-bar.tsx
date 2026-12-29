@@ -12,12 +12,23 @@ interface TopBarProps {
   profileOpen: boolean
   searchRef: RefObject<HTMLInputElement | null>
   avatarRef: Ref<HTMLButtonElement>
+  /** What the right-hand panel is called in the avatar button label (default: profile). */
+  panelName?: string
 }
 
-export function TopBar({ query, onQueryChange, onSurprise, onOpenProfile, profileOpen, searchRef, avatarRef }: TopBarProps) {
+export function TopBar({
+  query,
+  onQueryChange,
+  onSurprise,
+  onOpenProfile,
+  profileOpen,
+  searchRef,
+  avatarRef,
+  panelName = 'profile',
+}: TopBarProps) {
   const { loading, user } = useAuth()
   const initial = loading ? '…' : avatarInitial(user?.username, 'P')
-  const label = user ? `Open profile menu for ${user.username}` : 'Open profile'
+  const label = user ? `Open ${panelName} menu for ${user.username}` : `Open ${panelName}`
 
   return (
     <header className="bar">
