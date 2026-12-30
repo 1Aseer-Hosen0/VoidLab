@@ -7,6 +7,7 @@ export type AuthErrorContext =
   | 'resend'
   | 'updatePassword'
   | 'updateUsername'
+  | 'deleteAccount'
   | 'generic'
 
 export interface AuthErrorInfo {
@@ -41,7 +42,7 @@ export function mapAuthError(
   const lower = message.toLowerCase()
   const codeLower = code.toLowerCase()
 
-  if (codeLower === 'not_configured' || lower.includes('not configured')) {
+  if (codeLower === 'not_configured' || lower === 'not_configured' || lower.includes('not configured')) {
     return { message: NOT_CONFIGURED_MESSAGE, field: 'form' }
   }
   if (isNetworkError(message) || status === 0) {
@@ -113,6 +114,27 @@ export function mapAuthError(
         return { message: 'Your session has expired. Sign in again to change your username.', field: 'form' }
       }
       return { message: 'Could not save your username right now. Try again in a moment.', field: 'form' }
+    }
+    case 'deleteAccount': {
+      if (
+        codeLower === 'not_authenticated' ||
+        codeLower === '42501' ||
+        lower.includes('not_authenticated') ||
+        lower.includes('jwt') ||
+        lower.includes('session')
+      ) {
+        return { message: 'Your session has expired. Sign in again to delete your account.', field: 'form' }
+      }
+      if (
+        codeLower === 'pgrst202' ||
+        codeLower === '42883' ||
+        lower.includes('could not find the function') ||
+        lower.includes('schema cache') ||
+        lower.includes('does not exist')
+      ) {
+        return { message: 'Account deletion is not available right now. Try again later.', field: 'form' }
+      }
+      return { message: 'Could not delete your account right now. Try again in a moment.', field: 'form' }
     }
     default:
       return { message: 'Something went wrong. Try again in a moment.', field: 'form' }

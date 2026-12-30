@@ -1,0 +1,136 @@
+/* Leaderboard page (/leaderboard). A square results ledger under a chamfered
+   personal-standing card. Builds on platform.css (shell, .me panel, .cut, .btn). */
+
+.shell-lb .wrap{display:grid;gap:24px;max-width:920px;min-width:0}
+.shell-lb .scroll{padding-top:28px}
+.lb{display:grid;gap:24px;min-width:0}
+.lb-head{display:grid;gap:10px}
+.shell.shell-lb h1{max-width:none;font-size:clamp(34px,3.6vw,44px)}
+.lb-head .lead{margin-top:0;max-width:54ch;font-size:15px;line-height:1.45}
+
+/* --------------------------------------------------------------------------
+   Your standing (the one cut object on the page)
+   -------------------------------------------------------------------------- */
+.lb-you{--c0:16px}
+/* globals' `.cut>.in` sets display:block; these two-class overrides restore the
+   inner flex/grid layouts for the chamfered cards on this page. */
+.lb .cut>.lb-you-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 28px;padding:22px 24px;min-width:0}
+.lb-you-lead{display:grid;gap:6px;min-width:0;flex:1 1 280px}
+.lb-you-k{font:500 14px/1.2 var(--f);color:var(--tx2)}
+.lb-you-rank{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font:italic 700 clamp(32px,3.4vw,42px)/1 var(--fd);font-variant-numeric:tabular-nums}
+.lb-you-rank b{font:inherit;color:var(--acc)}
+.lb-you-rank span{font:500 17px/1 var(--f);color:var(--tx2)}
+.lb-you-empty{font:italic 700 clamp(24px,2.6vw,30px)/1.1 var(--fd);max-width:26ch}
+.lb-you-note{color:var(--tx2);font-size:14px;line-height:1.45;max-width:56ch}
+.lb-you-facts{display:flex;flex-wrap:wrap;gap:14px 36px;margin:0;flex:none}
+.lb-you-facts>div{display:grid;gap:6px;min-width:0}
+.lb-you-facts dt{color:var(--tx2);font-size:13px;font-weight:500}
+.lb-you-facts dd{font:italic 700 clamp(22px,2.2vw,28px)/1 var(--fd);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lb-you-facts dd small{font:500 13px/1 var(--f);color:var(--tx2);margin-left:2px}
+.lb-you-acts{display:flex;flex-wrap:wrap;gap:10px;flex:none}
+
+/* --------------------------------------------------------------------------
+   Board ledger
+   -------------------------------------------------------------------------- */
+.lb-board{min-width:0;background:var(--s1);border:1px solid var(--line)}
+.lb-board-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 20px;padding:20px 22px 18px}
+.lb-board-title{display:grid;gap:4px;min-width:0}
+.lb-board-title h2{font:italic 700 28px/1.05 var(--fd)}
+.lb-board-title p{color:var(--tx2);font-size:14px}
+.lb-total{color:var(--tx2);font-size:13px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lb-cols,.lb-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;column-gap:12px}
+.lb-cols{padding:8px 22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--tx2);font-size:12px;font-weight:500}
+.lb-cols span:first-child{text-align:center}
+.lb-cols span:last-child{text-align:right}
+.lb-rows{display:grid;margin:0;padding:0;list-style:none}
+.lb-skel-rows{border-top:1px solid var(--line)}
+.lb-row{position:relative;min-width:0;min-height:64px;padding:10px 22px;border-bottom:1px solid var(--line)}
+.lb-row:last-child{border-bottom:0}
+.lb-row:focus{outline:2px solid var(--acc);outline-offset:-2px}
+.lb-row.lb-me{background:var(--accs)}
+.lb-row.lb-me::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--acc)}
+.lb-pos{font:italic 700 19px/1 var(--fd);color:var(--tx2);font-variant-numeric:tabular-nums;text-align:center}
+.lb-row.lb-top .lb-pos{font-size:26px;color:var(--tx)}
+.lb-who{display:grid;gap:3px;min-width:0}
+.lb-name-row{display:flex;align-items:center;gap:8px;min-width:0}
+.lb-name{font-size:15px;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-row.lb-top .lb-name{font-size:16px}
+.lb-tag{flex:none;display:inline-flex;align-items:center;height:20px;padding:0 7px;border:1px solid var(--acc);color:var(--acc);font-size:12px;font-weight:600;line-height:1}
+.lb-sub{color:var(--tx2);font-size:13px;line-height:1.3;font-variant-numeric:tabular-nums}
+.lb-val{display:flex;align-items:baseline;justify-content:flex-end;gap:5px;white-space:nowrap;text-align:right}
+.lb-val b{font:italic 700 22px/1 var(--fd);font-variant-numeric:tabular-nums}
+.lb-row.lb-top .lb-val b{font-size:25px}
+.lb-val span{color:var(--tx2);font-size:13px}
+
+/* reveal footer */
+.lb-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding:14px 22px;border-top:1px solid var(--line)}
+.lb-showing{color:var(--tx2);font-size:13px;font-variant-numeric:tabular-nums}
+.lb-reveal{flex:none}
+.lb-fine{color:var(--tx2);font-size:13px;line-height:1.5;margin-top:-8px}
+
+/* --------------------------------------------------------------------------
+   Empty, error and unavailable states
+   -------------------------------------------------------------------------- */
+.lb-msg,.lb-empty{--c0:16px}
+.lb .cut>.lb-msg-in{display:grid;justify-items:start;gap:10px;padding:24px}
+.lb-msg-in h2{font:italic 700 clamp(24px,2.6vw,30px)/1.1 var(--fd);max-width:24ch}
+.lb-msg-in p{color:var(--tx2);font-size:14px;line-height:1.5;max-width:56ch}
+.lb-msg-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.lb-empty-pad{padding:4px 22px 22px}
+.lb .cut>.lb-empty-in{display:grid;justify-items:start;gap:10px;padding:22px}
+.lb-empty-title{font:italic 700 22px/1.15 var(--fd);max-width:24ch}
+.lb-empty-in p{color:var(--tx2);font-size:14px;line-height:1.5;max-width:56ch}
+.lb-empty-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+
+/* --------------------------------------------------------------------------
+   Loading skeleton (static blocks, no shimmer)
+   -------------------------------------------------------------------------- */
+.sk{display:block;background:var(--s2)}
+.lb-skel .sk-k{width:104px;height:12px}
+.lb-skel .sk-rank{width:min(280px,64vw);height:38px}
+.lb-skel .sk-fact{width:112px;height:24px}
+.lb-skel .sk-fact-sm{width:72px;height:10px}
+.lb-skrow .sk-pos{width:24px;height:22px;justify-self:center}
+.lb-skrow .lb-who{gap:6px}
+.lb-skrow .sk-name{width:min(180px,48vw);height:14px}
+.lb-skrow .sk-sub{width:min(110px,34vw);height:10px}
+.lb-skrow .sk-val{width:72px;height:22px;justify-self:end}
+
+/* --------------------------------------------------------------------------
+   Game list (replaces the profile panel in the right column)
+   -------------------------------------------------------------------------- */
+.lb-nav{gap:18px}
+.lb-nav-head h3{margin-bottom:4px}
+.lb-nav-head .note{margin-top:0}
+.lb-nav nav{min-width:0}
+.lb-nav-list{display:grid;gap:2px;margin:0;padding:0;list-style:none}
+.lb-nav-list button{display:flex;align-items:center;width:100%;min-height:44px;padding:0 12px;border-left:3px solid transparent;color:var(--tx2);font-size:14px;font-weight:500;text-align:left;transition:background .15s,color .15s,border-color .15s}
+.lb-nav-list button:hover{background:var(--s2);color:var(--tx)}
+.lb-nav-list button.on{border-left-color:var(--acc);background:var(--accs);color:var(--tx);font-weight:600}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+@media(max-width:760px){
+  .shell-lb .scroll{padding-top:24px}
+  .lb{gap:20px}
+  .lb .cut>.lb-you-in{padding:18px}
+  .lb-board-head{padding:18px 16px 14px}
+  .lb-cols,.lb-row{grid-template-columns:34px minmax(0,1fr) auto;column-gap:10px}
+  .lb-cols{padding:8px 16px}
+  .lb-row{padding:10px 16px;min-height:60px}
+  .lb-pos{font-size:18px}
+  .lb-row.lb-top .lb-pos{font-size:23px}
+  .lb-val b{font-size:20px}
+  .lb-row.lb-top .lb-val b{font-size:23px}
+  .lb-foot{padding:12px 16px}
+  .lb-empty-pad{padding:2px 16px 16px}
+  .lb .cut>.lb-empty-in{padding:18px}
+  .lb .cut>.lb-msg-in{padding:20px 18px}
+  .lb-fine{margin-top:-6px}
+}
+@media(max-width:520px){
+  .lb-board-title h2{font-size:26px}
+  .lb-you-facts{gap:12px 24px}
+  .lb-reveal{width:100%;justify-content:center}
+}

@@ -46,7 +46,11 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
   const claims = !error ? data?.claims ?? null : null
   const path = request.nextUrl.pathname
 
-  if (!claims && path.startsWith('/account')) {
+  // Server actions (for example "delete account") validate the session
+  // themselves and return a friendly error. Redirecting their POST to the
+  // login page breaks the action response, so only redirect page loads.
+  const isServerAction = request.method === 'POST' && request.headers.has('next-action')
+  if (!claims && path.startsWith('/account') && !isServerAction) {
     const redirectUrl = request.nextUrl.clone()
     redirectUrl.pathname = '/login'
     redirectUrl.search = `?next=${encodeURIComponent(`${path}${request.nextUrl.search}`)}`

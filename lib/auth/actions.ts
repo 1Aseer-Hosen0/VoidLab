@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { getSupabaseConfig } from '@/lib/supabase/config'
+import { deleteAccountForCurrentUser, type DeleteAccountResult } from './delete-account'
 import { mapAuthError } from './errors'
 import type { AuthActionState, AuthField } from './types'
 import {
@@ -332,6 +333,11 @@ export async function changePasswordAction(
   }
 
   return { status: 'success', message: 'Password changed. Use it next time you sign in.' }
+}
+
+export async function deleteAccountAction(): Promise<DeleteAccountResult> {
+  const supabase = await createSupabaseServerClient()
+  return deleteAccountForCurrentUser(supabase)
 }
 
 export async function updateUsernameAction(

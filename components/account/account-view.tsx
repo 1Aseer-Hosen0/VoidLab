@@ -5,6 +5,7 @@ import { useState, useSyncExternalStore } from 'react'
 import { useAuth } from '@/components/auth/auth-provider'
 import { ChangePasswordForm, SetPasswordForm, UsernameForm } from '@/components/auth/auth-forms'
 import { PlatformShell } from '@/components/layout/platform-shell'
+import { DeleteAccountBox } from './delete-account'
 import { Icon } from '@/components/shared/icons'
 import { exportStatsJson, readPlatformStats } from '@/components/stats/stats-data'
 import { avatarInitial } from '@/lib/auth/validation'
@@ -421,6 +422,8 @@ export function AccountView({
                     </div>
                   </div>
                 </section>
+
+                <DeleteAccountBox />
               </div>
             </div>
           </div>

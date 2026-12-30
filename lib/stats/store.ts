@@ -291,6 +291,23 @@ export function clearAccountCache(userId: string): void {
   notifyStatsChange()
 }
 
+/**
+ * Removes this browser's footprint for a permanently deleted account: the
+ * cloud cache, import journal, sessions claimed by that account, and the
+ * device-owner marker when it points at the account. Guest sessions, other
+ * accounts' sessions, and the frozen legacy baseline stay on the device.
+ */
+export function purgeDeletedAccountData(userId: string): void {
+  if (!isUuid(userId)) return
+  removeKey(STATS_KEYS.cache(userId))
+  removeKey(STATS_KEYS.importState(userId))
+  if (readDeviceOwner() === userId) removeKey(STATS_KEYS.owner)
+  const sessions = readLocalSessions()
+  const remaining = sessions.filter((session) => session.claimedBy !== userId)
+  if (remaining.length !== sessions.length) writeLocalSessions(remaining)
+  notifyStatsChange()
+}
+
 // --- Legacy import journal --------------------------------------------------
 
 export function readImportState(userId: string): ImportState | null {

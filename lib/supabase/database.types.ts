@@ -144,6 +144,14 @@ export interface Database {
     }
     Views: Record<string, never>
     Functions: {
+      delete_account: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      get_leaderboard: {
+        Args: { p_game_id: string; p_limit?: number }
+        Returns: Json
+      }
       import_guest_progress: {
         Args: {
           p_device_id: string
