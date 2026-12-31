@@ -15,8 +15,12 @@
 .nav li>a[aria-current] .i{color:var(--acc)}
 .off{opacity:.5;cursor:not-allowed}
 .off small{margin-left:auto;font-size:12px;padding:0 6px;border:1px solid var(--line)}
+.nav-foot{display:grid;gap:6px}
+.nav-legal{display:flex;flex-wrap:wrap;gap:0 4px;padding:0 2px}
+.nav-legal a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-size:13px;font-weight:500;color:var(--tx2);transition:color .15s}
+.nav-legal a:hover{color:var(--tx)}
 .tip{padding:0 6px;color:var(--tx2);font-size:13px}
-kbd{font:inherit;font-size:12px;padding:0 7px;border:1px solid var(--line);color:var(--tx2)}
+.shell kbd{font:inherit;font-size:12px;padding:0 7px;border:1px solid var(--line);color:var(--tx2)}
 
 /* sidebar account block */
 .nav-account{display:grid;gap:8px;margin-top:auto;padding:14px 4px 0;border-top:1px solid var(--line);min-width:0}
@@ -36,7 +40,7 @@ kbd{font:inherit;font-size:12px;padding:0 7px;border:1px solid var(--line);color
 .nav-ac-id small{font-size:12px;color:var(--tx2)}
 
 /* top bar + scroll area */
-main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:68px minmax(0,1fr);min-width:0}
+.shell>main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:68px minmax(0,1fr);min-width:0}
 .bar{display:flex;align-items:center;gap:12px;min-width:0;padding:0 32px;border-bottom:1px solid var(--line)}
 .mlogo,.av{display:none}
 .search{position:relative;flex:1;max-width:560px;min-width:0}
@@ -194,7 +198,11 @@ main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:68px mi
 .me-sync-note.pending{border-left:2px solid var(--acc);color:var(--tx)}
 .me-sync-note.warn{border-left:2px solid var(--bad);color:var(--tx)}
 .me-sync-note a{color:var(--acc);text-decoration:underline;text-underline-offset:3px}
-.me-foot{margin-top:auto}
+.me-bottom{display:grid;gap:10px;margin-top:auto}
+.me-foot{margin-top:0}
+.me-legal{display:flex;flex-wrap:wrap;gap:0 14px;padding-top:10px;border-top:1px solid var(--line)}
+.me-legal a{display:inline-flex;align-items:center;min-height:44px;font-size:13px;color:var(--tx2);transition:color .15s}
+.me-legal a:hover{color:var(--tx)}
 .scrim{position:fixed;inset:0;z-index:20;background:#000a}
 
 /* content-width layout: quick start stacks below the Day Up card when the content area is narrow */
@@ -217,7 +225,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:68px mi
  .shell{grid-template-columns:76px minmax(0,1fr)}
  .nav{align-items:center;padding:24px 12px}
  .logo{width:34px;margin:0}
- .nav li span,.tip,.nav-account{display:none}
+ .nav li span,.nav-account,.nav-foot{display:none}
  .nav li>a,.off{width:52px;padding:0;justify-content:center}
  .off small{display:none}
  .me{position:fixed;inset:0 0 0 auto;z-index:30;width:min(340px,92vw);visibility:hidden;translate:100% 0;transition:translate .25s,visibility 0s .25s}

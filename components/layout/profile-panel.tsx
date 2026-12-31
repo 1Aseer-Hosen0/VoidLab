@@ -204,9 +204,19 @@ export function ProfilePanel({ active, open, onClose, closeRef }: ProfilePanelPr
           )}
         </section>
       )}
-      {!user && (
-        <p className="note me-foot">Progress is saved locally in this browser.</p>
-      )}
+      <div className="me-bottom">
+        {!user && (
+          <p className="note me-foot">Progress is saved locally in this browser.</p>
+        )}
+        <nav className="me-legal" aria-label="Legal">
+          <Link href="/terms" onClick={onClose}>
+            Terms &amp; Conditions
+          </Link>
+          <Link href="/privacy" onClick={onClose}>
+            Privacy Policy
+          </Link>
+        </nav>
+      </div>
     </aside>
   )
 }

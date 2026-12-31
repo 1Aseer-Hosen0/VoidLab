@@ -15,7 +15,7 @@
 .au-back:hover .i{color:var(--acc)}
 .au-back-short{display:none}
 
-.au-main{flex:1;min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:36px 32px 72px}
+.au-main{display:block;flex:1;min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:36px 32px 72px}
 
 /* --------------------------------------------------------------------------
    Page opening + chamfered card
@@ -41,6 +41,16 @@
 .au-link:hover{color:#d7ff75}
 .au-link-quiet{display:inline-flex;align-items:center;height:24px;font-size:13px;font-weight:500;color:var(--tx2);transition:color .15s}
 .au-link-quiet:hover{color:var(--acc)}
+
+/* --------------------------------------------------------------------------
+   Legal links
+   -------------------------------------------------------------------------- */
+
+.au-legal{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;max-width:480px;margin-top:20px;color:var(--tx2);font-size:13px}
+.au-legal a{display:inline-flex;align-items:center;min-height:44px;padding:0 2px;font-weight:500;color:var(--tx2);transition:color .15s}
+.au-legal a:first-child{padding-left:0}
+.au-legal a:hover{color:var(--tx)}
+.au-legal span{color:var(--tx3)}
 
 /* --------------------------------------------------------------------------
    Forms & fields (also used by /account)

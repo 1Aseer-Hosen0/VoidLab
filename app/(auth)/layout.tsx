@@ -22,7 +22,14 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <span className="au-back-short">Back</span>
         </Link>
       </header>
-      <main className="au-main">{children}</main>
+      <main className="au-main">
+        {children}
+        <footer className="au-legal" aria-label="Legal">
+          <Link href="/terms">Terms &amp; Conditions</Link>
+          <span aria-hidden="true">·</span>
+          <Link href="/privacy">Privacy Policy</Link>
+        </footer>
+      </main>
     </div>
   )
 }

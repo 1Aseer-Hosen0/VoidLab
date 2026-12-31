@@ -93,9 +93,15 @@ export function Sidebar({ active, inert }: { active: PlatformSection; inert?: bo
         </ul>
       </nav>
       <NavAccount />
-      <p className="tip">
-        Press <kbd>/</kbd> to search
-      </p>
+      <div className="nav-foot">
+        <nav className="nav-legal" aria-label="Legal">
+          <Link href="/terms">Terms</Link>
+          <Link href="/privacy">Privacy</Link>
+        </nav>
+        <p className="tip">
+          Press <kbd>/</kbd> to search
+        </p>
+      </div>
     </aside>
   )
 }
