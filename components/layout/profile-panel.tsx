@@ -209,10 +209,10 @@ export function ProfilePanel({ active, open, onClose, closeRef }: ProfilePanelPr
           <p className="note me-foot">Progress is saved locally in this browser.</p>
         )}
         <nav className="me-legal" aria-label="Legal">
-          <Link href="/terms" onClick={onClose}>
+          <Link href="/terms" onClick={onClose} aria-current={active === 'terms' ? 'page' : undefined}>
             Terms &amp; Conditions
           </Link>
-          <Link href="/privacy" onClick={onClose}>
+          <Link href="/privacy" onClick={onClose} aria-current={active === 'privacy' ? 'page' : undefined}>
             Privacy Policy
           </Link>
         </nav>

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { LEGAL_CONTACT_EMAIL, LEGAL_LAST_UPDATED, LEGAL_LAST_UPDATED_ISO } from '@/lib/legal'
+import { LegalView } from '@/components/legal/legal-view'
 
 export const metadata: Metadata = {
   title: 'Terms & Conditions',
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <article className="lg-doc">
+    <LegalView active="terms">
       <header className="lg-head">
         <h1 id="legal-title" tabIndex={-1}>
           Terms &amp; Conditions
@@ -215,6 +216,6 @@ export default function TermsPage() {
           .
         </p>
       </section>
-    </article>
+    </LegalView>
   )
 }

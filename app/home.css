@@ -1,0 +1,147 @@
+/* Void home page (/). Distinct experiences for guests and signed-in players.
+   All rules are scoped under .hm-* to keep /day-up, /lab, /stats, /leaderboard, /settings and /account untouched. */
+
+.hm{display:grid;gap:36px;min-width:0}
+.hm-sec{display:grid;gap:14px;min-width:0}
+.hm-sec .sh{margin-bottom:0;justify-content:space-between}
+.hm-sh-left{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;min-width:0}
+.hm-sh-link{font-size:13px;font-weight:600;color:var(--acc);white-space:nowrap;transition:color .15s}
+.hm-sh-link:hover{color:#d7ff75;text-decoration:underline;text-underline-offset:3px}
+
+/* Shared hero tweaks */
+.hm-title{max-width:16ch!important;text-wrap:balance}
+.hm-lead{max-width:50ch}
+.hm-msg{min-height:20px;margin-top:10px;color:var(--tx2);font-size:13px}
+.hm-acc{color:var(--acc)}
+
+/* Guest hero auth CTA strip */
+.hm-guest-hero{min-width:0}
+.hm-guest-cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:18px}
+.hm-guest-note{color:var(--tx2);font-size:13px}
+.hm-guest-cta .btn{height:40px;padding:0 16px;font-size:14px}
+
+/* Member hero status row + greeting */
+.hm-member-hero{display:grid;gap:20px}
+.hm-status-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.hm-pill{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 10px;border:1px solid var(--line);background:var(--s1);font-size:12px;font-weight:600;color:var(--tx2);transition:border-color .15s,color .15s}
+.hm-pill::before{content:"";width:6px;height:6px;background:currentColor;flex:none}
+.hm-pill:hover{border-color:var(--tx3);color:var(--tx)}
+.hm-pill.ok{border-color:var(--ok);color:var(--ok)}
+.hm-pill.pending{border-color:var(--acc);color:var(--acc)}
+.hm-pill.warn{border-color:var(--bad);color:var(--bad)}
+.hm-pill.plain::before{display:none}
+.hm-greet{min-width:0}
+.hm-greet .hm-title{max-width:20ch!important;overflow-wrap:anywhere}
+
+/* Member KPI strip */
+.hm-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.hm-kpi{--c0:14px;min-width:0}
+.hm-kpi .in{display:flex;flex-direction:column;gap:4px;padding:14px 16px}
+.hm-kpi-label{font-size:12px;font-weight:500;color:var(--tx2)}
+.hm-kpi-val{font:italic 700 clamp(26px,2.8vw,34px)/1 var(--fd);font-variant-numeric:tabular-nums;color:var(--tx)}
+.hm-kpi-val.hm-acc{color:var(--acc)}
+.hm-kpi-val i{font:500 16px var(--f);color:var(--tx2);margin-left:2px}
+.hm-kpi small{font-size:12px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-kpi small .cdv{color:var(--tx);font-weight:600;font-variant-numeric:tabular-nums}
+
+/* Member split dashboard: workspace + Day Up teaser */
+.hm-split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(276px,1fr);gap:20px;align-items:start}
+.hm-col{display:grid;gap:20px;min-width:0}
+
+/* Shared chamfered panel */
+.hm-panel{--c0:16px;min-width:0}
+.hm-panel>.in{display:grid;gap:14px;padding:20px}
+.hm-panel-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 12px}
+.hm-panel-head h2,.hm-panel-head h3{font:italic 700 22px/1.1 var(--fd)}
+.hm-panel-head span{font-size:12px;color:var(--tx2)}
+
+/* Resume runs */
+.hm-runs{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.hm-run{--c0:12px;min-width:0}
+.hm-run .in{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px}
+.hm-run-copy{display:grid;gap:2px;min-width:0}
+.hm-run-copy b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-run-copy span{font-size:12px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-run-copy small{font-size:12px;color:var(--acc);font-weight:600}
+.hm-run-go{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--tx2);flex:none;white-space:nowrap}
+.hm-run-go .i{width:13px;height:13px;fill:currentColor}
+.hm-run:hover .hm-run-go{color:var(--acc)}
+
+/* Recently played / starter list */
+.hm-recent{list-style:none;padding:0;display:grid;gap:8px}
+.hm-recent li{min-width:0}
+.hm-recent-link{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 12px 8px 8px;background:var(--s2);border:1px solid var(--line);transition:border-color .15s,background .15s}
+.hm-recent-link:hover,.hm-recent-link:focus-visible{border-color:var(--acc);background:var(--s3)}
+.hm-recent-art{width:64px;aspect-ratio:120/72;background:var(--bg);overflow:hidden;border:1px solid var(--line)}
+.hm-recent-art .art{width:100%;height:100%;aspect-ratio:auto;background:none}
+.hm-recent-copy{display:grid;gap:2px;min-width:0}
+.hm-recent-copy b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-recent-copy small{font-size:12px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-recent-cta{font-size:12px;font-weight:600;color:var(--tx2);white-space:nowrap}
+.hm-recent-link:hover .hm-recent-cta{color:var(--acc)}
+
+/* 14-day activity spark chart */
+.hm-spark{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:68px;padding-top:6px}
+.hm-spark-col{display:grid;align-items:end;height:100%}
+.hm-spark-bar{display:block;width:100%;min-height:4px;background:var(--s3);border:1px solid var(--line)}
+.hm-spark-bar.on{background:var(--acc);border-color:var(--acc)}
+.hm-spark-bar.today{border-color:var(--tx2)}
+.hm-spark-bar.on.today{background:var(--acc);border-color:var(--tx)}
+.hm-spark-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;font-size:12px;color:var(--tx2);font-variant-numeric:tabular-nums}
+.hm-spark-foot b{color:var(--tx);font-weight:600}
+
+/* Two-column panels (Achievement + Leaderboards) */
+.hm-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.hm-ach-box{display:grid;gap:10px}
+.hm-ach-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.hm-ach-top b{font-size:16px;font-weight:600}
+.hm-ach-top span{font-size:13px;font-weight:600;color:var(--acc);font-variant-numeric:tabular-nums}
+.hm-ach-desc{font-size:13px;color:var(--tx2);line-height:1.45}
+.hm-track{height:8px;background:var(--s2);border:1px solid var(--line);overflow:hidden}
+.hm-track i{display:block;height:100%;background:var(--acc)}
+
+/* Leaderboard quick links */
+.hm-lb-list{list-style:none;padding:0;display:grid}
+.hm-lb-list li{border-bottom:1px solid var(--line)}
+.hm-lb-list li:last-child{border-bottom:0}
+.hm-lb-link{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;font-size:14px;transition:color .15s}
+.hm-lb-link:hover,.hm-lb-link:focus-visible{color:var(--acc)}
+.hm-lb-link b{font-weight:600}
+.hm-lb-link span{font-size:12px;color:var(--tx2);text-align:right}
+
+/* Guest value strip */
+.hm-perks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.hm-perk{--c0:14px}
+.hm-perk .in{display:grid;align-content:start;gap:8px;padding:18px}
+.hm-perk-ic{display:grid;place-items:center;width:36px;height:36px;background:var(--accs);border:1px solid var(--line);color:var(--acc)}
+.hm-perk-ic .i{width:18px;height:18px}
+.hm-perk h3{font:italic 700 20px/1.1 var(--fd)}
+.hm-perk p{font-size:13px;line-height:1.5;color:var(--tx2)}
+.hm-perk-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding:16px 20px;background:var(--s1);border:1px solid var(--line)}
+.hm-perk-bar p{font-size:14px;color:var(--tx2);max-width:48ch}
+.hm-perk-bar strong{color:var(--tx);font-weight:600}
+.hm-perk-acts{display:flex;flex-wrap:wrap;gap:10px}
+
+/* Neutral loading skeleton (avoids flashing guest vs member) */
+.hm-skel{display:grid;gap:16px;padding:10px 0}
+.hm-skel-bar{background:var(--s2);border:1px solid var(--line)}
+
+/* Responsive container queries (account for 240px sidebar + 300px profile panel!) */
+@container (max-width:860px){
+ .hm-split{grid-template-columns:minmax(0,1fr)}
+ .hm-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hm-two{grid-template-columns:minmax(0,1fr)}
+ .hm-perks{grid-template-columns:minmax(0,1fr)}
+}
+@container (max-width:520px){
+ .hm-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .hm-kpi .in{padding:12px}
+ .hm-guest-cta .btn{flex:1 1 140px;justify-content:center}
+ .hm-perk-acts{width:100%}
+ .hm-perk-acts .btn{flex:1 1 140px;justify-content:center}
+ .hm-recent-link{grid-template-columns:56px minmax(0,1fr) auto;gap:10px}
+ .hm-recent-art{width:56px}
+}
+@container (max-width:360px){
+ .hm-kpis{grid-template-columns:minmax(0,1fr)}
+}

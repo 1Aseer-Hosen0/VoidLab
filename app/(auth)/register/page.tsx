@@ -27,8 +27,10 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
 
   return (
     <AuthCard
-      title="Create an account"
-      lead="Keep your stats, streaks, and saved games across devices. Guest progress from this browser can come with you."
+      mode="register"
+      switchHref={loginHref}
+      title="Create your account"
+      lead="Save streaks, climb leaderboards, and link guest progress from this browser."
       footer={
         <p>
           Already have an account?{' '}
@@ -43,7 +45,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
           {providers.google && (
             <div className="au-oauth-stack">
               <GoogleSignInButton next={next} />
-              <AuthDivider />
+              <AuthDivider label="or sign up with email" />
             </div>
           )}
           <RegisterForm next={next} />

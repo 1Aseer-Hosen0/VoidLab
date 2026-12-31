@@ -6,7 +6,16 @@ import { useAuth } from '@/components/auth/auth-provider'
 import { Icon, type IconName } from '@/components/shared/icons'
 import { avatarInitial } from '@/lib/auth/validation'
 
-export type PlatformSection = 'void' | 'day-up' | 'lab' | 'stats' | 'leaderboard' | 'settings' | 'account'
+export type PlatformSection =
+  | 'void'
+  | 'day-up'
+  | 'lab'
+  | 'stats'
+  | 'leaderboard'
+  | 'settings'
+  | 'account'
+  | 'terms'
+  | 'privacy'
 
 const links: { id: PlatformSection; label: string; href: string; icon: IconName }[] = [
   { id: 'void', label: 'Void', href: '/', icon: 'void' },
@@ -95,8 +104,12 @@ export function Sidebar({ active, inert }: { active: PlatformSection; inert?: bo
       <NavAccount />
       <div className="nav-foot">
         <nav className="nav-legal" aria-label="Legal">
-          <Link href="/terms">Terms</Link>
-          <Link href="/privacy">Privacy</Link>
+          <Link href="/terms" aria-current={active === 'terms' ? 'page' : undefined}>
+            Terms
+          </Link>
+          <Link href="/privacy" aria-current={active === 'privacy' ? 'page' : undefined}>
+            Privacy
+          </Link>
         </nav>
         <p className="tip">
           Press <kbd>/</kbd> to search

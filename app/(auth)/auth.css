@@ -1,37 +1,85 @@
 /* Auth pages (login, register, password reset, verify email) + shared account form styles.
-   Follows DESIGN.md: flat surfaces, 1px borders, square controls, one chamfered object (the card). */
+   Follows DESIGN.md: flat surfaces, 1px borders, square controls, architectural grid, chamfered card. */
 
 /* --------------------------------------------------------------------------
-   Shell: fixed rail on desktop, top bar on mobile — echoes the platform shell.
+   Shell: full-height asymmetric split-screen on desktop, top bar + column on mobile.
    -------------------------------------------------------------------------- */
 
-.au{display:flex;height:100dvh;overflow:hidden;background:var(--bg)}
-.au-rail{display:flex;flex:none;flex-direction:column;justify-content:space-between;align-items:flex-start;width:240px;padding:24px 16px;border-right:1px solid var(--line)}
-.au-logo{display:block;height:22px;margin:0 6px;overflow:hidden}
-.au-logo img{display:block;height:22px;width:auto}
-.au-back{display:inline-flex;align-items:center;gap:8px;height:44px;margin:0 6px;padding:0;font-size:13px;font-weight:500;color:var(--tx2);white-space:nowrap;transition:color .15s}
+.au{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(440px,560px);height:100dvh;overflow:hidden;background:var(--bg)}
+
+/* Left brand showcase rail */
+.au-rail{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:28px;min-width:0;min-height:0;padding:28px clamp(28px,4vw,56px);border-right:1px solid var(--line);overflow:hidden;background:var(--bg)}
+.au-rail::before{content:"";position:absolute;inset:0;background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/40px 40px;opacity:.28;mask:linear-gradient(155deg,#000 0%,rgba(0,0,0,.55) 60%,transparent 100%);pointer-events:none}
+.au-rail>*{position:relative}
+.au-logo{display:block;align-self:flex-start;height:24px;overflow:hidden}
+.au-logo img{display:block;height:24px;width:auto}
+
+.au-stage{display:grid;gap:28px;max-width:560px;margin:auto 0}
+.au-stage-copy{display:grid;gap:12px}
+.au-stage-title{font:italic 700 clamp(36px,3.8vw,58px)/0.98 var(--fd);color:var(--tx);text-wrap:balance;max-width:14ch}
+.au-stage-lead{font-size:15px;line-height:1.5;color:var(--tx2);max-width:44ch}
+
+/* Real VoidLab SVG game mosaic */
+.au-mosaic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.au-tile{display:grid;gap:6px;padding:8px;background:var(--s1);border:1px solid var(--line)}
+.au-tile-art{display:block;width:100%;aspect-ratio:120/72;background:var(--s2);overflow:hidden}
+.au-tile-art .art{display:block;width:100%;height:100%;color:var(--tx3)}
+.au-tile-art .art .k1{fill:none;stroke:currentColor;stroke-width:1.2}
+.au-tile-art .art .k2{fill:currentColor;opacity:.45}
+.au-tile-art .art .k3{fill:var(--acc)}
+.au-tile-art .art .tx{fill:var(--acc);font:italic 700 24px var(--fd)}
+.au-tile span{font-size:12px;font-weight:600;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Honest database-backed value highlights */
+.au-points{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.au-points li{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:start;gap:12px}
+.au-point-ic{display:grid;place-items:center;width:34px;height:34px;background:var(--accs);border:1px solid var(--line);color:var(--acc)}
+.au-point-ic .i{width:17px;height:17px}
+.au-points b{display:block;font-size:14px;font-weight:600;color:var(--tx);line-height:1.3}
+.au-points small{display:block;font-size:13px;color:var(--tx2);line-height:1.4;margin-top:2px}
+
+.au-back{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;height:40px;padding:0;font-size:13px;font-weight:500;color:var(--tx2);white-space:nowrap;transition:color .15s}
 .au-back .i{width:16px;height:16px;transition:color .15s}
 .au-back:hover{color:var(--tx)}
 .au-back:hover .i{color:var(--acc)}
 .au-back-short{display:none}
 
-.au-main{display:block;flex:1;min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:36px 32px 72px}
+/* Right auth workbench */
+.au-main{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:32px clamp(20px,3vw,40px);background:var(--bg)}
 
 /* --------------------------------------------------------------------------
-   Page opening + chamfered card
+   Card, mode switcher & heading
    -------------------------------------------------------------------------- */
 
-.au-screen{display:grid;width:100%;max-width:480px;min-width:0}
-.au-intro{display:grid;justify-items:start}
-.au-title{max-width:14ch;font:italic 700 clamp(34px,4.2vw,56px)/1 var(--fd);color:var(--tx);text-wrap:balance}
-.au-lead{max-width:42ch;margin-top:14px;color:var(--tx2)}
+.au-screen{display:grid;width:100%;max-width:448px;min-width:0;margin:auto 0}
+.au-card{--c0:20px;width:100%;position:relative}
+.au-card::before,.au-card::after{content:"";position:absolute;width:24px;height:24px;border:2px solid var(--acc);pointer-events:none;z-index:2}
+.au-card::before{top:0;left:0;border-right:0;border-bottom:0}
+.au-card::after{right:0;bottom:0;border-left:0;border-top:0}
+.au-body{display:grid;gap:18px;min-width:0;padding:24px 26px 26px}
+
+/* Segmented Sign in / Create account switcher */
+.au-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:3px;gap:3px;background:var(--bg);border:1px solid var(--line)}
+.au-switch-tab{display:flex;align-items:center;justify-content:center;height:36px;padding:0 12px;font-size:13px;font-weight:600;color:var(--tx2);white-space:nowrap;transition:background .15s,color .15s}
+.au-switch-tab:hover{color:var(--tx);background:var(--s2)}
+.au-switch-tab[aria-current="page"]{background:var(--acc);color:var(--bg)}
+
+.au-intro{display:grid;gap:6px;justify-items:start}
+.au-title{font:italic 700 clamp(28px,3vw,34px)/1.02 var(--fd);color:var(--tx);text-wrap:balance}
+.au-lead{font-size:14px;line-height:1.45;color:var(--tx2);max-width:44ch}
 .au-lead strong{font-weight:600;color:var(--tx);overflow-wrap:anywhere}
 
-.au-card{--c0:16px;width:100%;margin-top:28px}
-.au-body{display:grid;gap:16px;min-width:0;padding:24px}
-.au-alt{margin-top:16px;font-size:14px;line-height:1.5;color:var(--tx2)}
-.au-alt p{margin:0}
+.au-content{display:grid;gap:14px;min-width:0}
 .au-oauth-stack{display:grid;gap:12px}
+
+.au-alt{display:grid;gap:6px;margin-top:14px;text-align:center;font-size:13.5px;line-height:1.5;color:var(--tx2)}
+.au-alt p{margin:0}
+.au-guest-line{font-size:13px;color:var(--tx3)}
+
+/* Legal footer */
+.au-legal{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;padding-top:4px;font-size:12.5px;color:var(--tx3)}
+.au-legal a{color:var(--tx2);transition:color .15s}
+.au-legal a:hover{color:var(--tx);text-decoration:underline;text-underline-offset:3px}
 
 /* --------------------------------------------------------------------------
    Links
@@ -43,30 +91,20 @@
 .au-link-quiet:hover{color:var(--acc)}
 
 /* --------------------------------------------------------------------------
-   Legal links
+   Forms & fields (also shared by /account — keep every contract intact!)
    -------------------------------------------------------------------------- */
 
-.au-legal{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;max-width:480px;margin-top:20px;color:var(--tx2);font-size:13px}
-.au-legal a{display:inline-flex;align-items:center;min-height:44px;padding:0 2px;font-weight:500;color:var(--tx2);transition:color .15s}
-.au-legal a:first-child{padding-left:0}
-.au-legal a:hover{color:var(--tx)}
-.au-legal span{color:var(--tx3)}
-
-/* --------------------------------------------------------------------------
-   Forms & fields (also used by /account)
-   -------------------------------------------------------------------------- */
-
-.au-form{display:grid;gap:14px;min-width:0}
+.au-form{display:grid;gap:13px;min-width:0}
 .au-form-compact{gap:12px}
-.au-field{display:grid;gap:6px;min-width:0}
-.au-labelrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:24px}
+.au-field{display:grid;gap:5px;min-width:0}
+.au-labelrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:22px}
 .au-field label{font-size:13px;font-weight:500;line-height:1.3;color:var(--tx2)}
 
 .au-control{position:relative;display:flex;align-items:center;min-width:0}
-.au-field input{width:100%;height:44px;padding:0 12px;background:var(--bg);border:1px solid var(--line);outline:0;color:var(--tx);font-size:15px;line-height:1.2;font-variant-numeric:tabular-nums;caret-color:var(--acc);transition:border-color .15s}
+.au-field input{width:100%;height:44px;padding:0 12px;background:var(--bg);border:1px solid var(--line);outline:0;color:var(--tx);font-size:15px;line-height:1.2;font-variant-numeric:tabular-nums;caret-color:var(--acc);transition:border-color .15s,background .15s}
 .au-control.has-trail input{padding-right:46px}
 .au-field input:hover{border-color:var(--tx3)}
-.au-field input:focus{border-color:var(--acc)}
+.au-field input:focus{border-color:var(--acc);background:var(--s1)}
 .au-field input[aria-invalid="true"]{border-color:var(--bad)}
 .au-field input[aria-invalid="true"]:focus{border-color:var(--bad)}
 .au-field input::placeholder{color:var(--tx3);opacity:1}
@@ -77,11 +115,11 @@
 .au-eye .i{width:18px;height:18px}
 .au-eye:focus-visible{outline-offset:-3px}
 
-.au-hint{font-size:13px;line-height:1.45;color:var(--tx2)}
-.au-err{font-size:13px;line-height:1.45;color:var(--bad)}
+.au-hint{font-size:12.5px;line-height:1.4;color:var(--tx2)}
+.au-err{font-size:13px;line-height:1.4;color:var(--bad)}
 
 /* Live password strength meter */
-.au-meter-wrap{display:grid;gap:8px;padding-top:2px}
+.au-meter-wrap{display:grid;gap:6px;padding-top:2px}
 .au-meter{--m:var(--tx2)}
 .au-meter[data-score="1"]{--m:var(--bad)}
 .au-meter[data-score="3"],.au-meter[data-score="4"]{--m:var(--acc)}
@@ -92,8 +130,8 @@
 .au-meter[data-score="2"] .au-meter-bars i:nth-child(-n+2){background:var(--tx2)}
 .au-meter[data-score="3"] .au-meter-bars i:nth-child(-n+3){background:var(--acc)}
 .au-meter[data-score="4"] .au-meter-bars i{background:var(--acc)}
-.au-meter-label{flex:none;text-align:right;font-size:13px;font-weight:500;color:var(--m);transition:color .15s}
-.au-meter-reqs{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;padding:0;list-style:none;font-size:13px;line-height:1.4;color:var(--tx2)}
+.au-meter-label{flex:none;text-align:right;font-size:12.5px;font-weight:500;color:var(--m);transition:color .15s}
+.au-meter-reqs{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0;padding:0;list-style:none;font-size:12.5px;line-height:1.4;color:var(--tx2)}
 .au-meter-reqs li{display:inline-flex;align-items:center;gap:6px;transition:color .15s}
 .au-meter-reqs li::before{content:"";flex:none;width:6px;height:6px;border:1px solid currentColor;transition:background .15s,border-color .15s}
 .au-meter-reqs li.ok{color:var(--tx)}
@@ -107,11 +145,12 @@
 .au-submit-inline{flex:none;width:auto;margin-top:0}
 .au-submit:disabled{opacity:.55;cursor:progress}
 .au-oauth{display:grid;gap:10px}
-.au-google{width:100%;justify-content:center;gap:10px;text-align:center}
+.au-google{width:100%;justify-content:center;gap:10px;text-align:center;background:var(--s2);border:1px solid var(--line)}
+.au-google:hover:not(:disabled){border-color:var(--acc);background:var(--s3)}
 .au-google:disabled{opacity:.6;cursor:progress}
 .au-gmark{display:block;flex:none;width:18px;height:18px}
 
-.au-divider{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--tx2);white-space:nowrap}
+.au-divider{display:flex;align-items:center;gap:12px;font-size:12.5px;color:var(--tx3);white-space:nowrap}
 .au-divider::before,.au-divider::after{content:"";flex:1;min-width:8px;height:1px;background:var(--line)}
 
 .au-alert{padding:11px 13px;border:1px solid var(--line);border-left:3px solid var(--line);background:var(--s2);font-size:13.5px;line-height:1.45;color:var(--tx);overflow-wrap:anywhere}
@@ -126,22 +165,34 @@
 .au-inline-form .au-field{flex:1;min-width:0}
 
 /* --------------------------------------------------------------------------
-   Responsive: top bar + single column
+   Responsive: top bar + single column on tablets/phones
    -------------------------------------------------------------------------- */
 
-@media(max-width:860px){
-  .au{flex-direction:column}
-  .au-rail{flex-direction:row;align-items:center;justify-content:space-between;gap:16px;width:100%;height:64px;padding:0 16px;border-right:0;border-bottom:1px solid var(--line)}
-  .au-logo{height:20px;margin:0}
+@media(max-height:760px) and (min-width:961px){
+  .au-rail{padding:20px clamp(24px,3.5vw,44px);gap:18px}
+  .au-stage{gap:18px}
+  .au-mosaic{gap:8px}
+  .au-tile{padding:6px}
+  .au-main{padding:18px clamp(20px,3vw,36px);justify-content:flex-start}
+  .au-body{gap:14px;padding:20px 24px}
+  .au-form{gap:11px}
+}
+
+@media(max-width:960px){
+  .au{display:flex;flex-direction:column}
+  .au-rail{flex-direction:row;align-items:center;justify-content:space-between;gap:16px;width:100%;height:62px;padding:0 16px;border-right:0;border-bottom:1px solid var(--line);flex:none}
+  .au-rail::before{display:none}
+  .au-stage{display:none}
+  .au-logo{align-self:center;height:20px}
   .au-logo img{height:20px}
-  .au-back{height:44px;margin:0;gap:6px;padding:0 2px}
-  .au-main{padding:24px 16px 56px}
+  .au-back{align-self:center;height:44px;gap:6px;padding:0 2px}
+  .au-main{flex:1;justify-content:flex-start;padding:24px 16px 40px}
+  .au-screen{margin:0 auto}
 }
 
 @media(max-width:560px){
-  .au-card{--c0:14px;margin-top:24px}
-  .au-body{padding:20px 18px}
-  .au-lead{margin-top:12px}
+  .au-card{--c0:14px}
+  .au-body{gap:16px;padding:20px 18px}
   .au-inline-form{flex-wrap:wrap}
   .au-inline-form .au-submit-inline{width:100%}
 }
@@ -149,5 +200,4 @@
 @media(max-width:420px){
   .au-back-full{display:none}
   .au-back-short{display:inline}
-  .au-title{max-width:none}
 }

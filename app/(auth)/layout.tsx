@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { AuthShowcase } from '@/components/auth/auth-showcase'
 import { Icon, IconSprite } from '@/components/shared/icons'
 import './auth.css'
 
@@ -16,6 +17,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <Link className="au-logo" href="/" aria-label="VoidLab home">
           <img src="/logo/voidlab-wordmark.png" alt="VoidLab" width={400} height={51} />
         </Link>
+        <AuthShowcase />
         <Link className="au-back" href="/">
           <Icon name="arrow-left" />
           <span className="au-back-full">Back to VoidLab</span>

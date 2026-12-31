@@ -29,6 +29,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
 
   return (
     <AuthCard
+      mode="login"
+      switchHref={registerHref}
       title="Welcome back"
       lead="Sign in to pick up your stats, streaks, and progress on any device."
       footer={
@@ -45,7 +47,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
           {providers.google && (
             <div className="au-oauth-stack">
               <GoogleSignInButton next={next} />
-              <AuthDivider />
+              <AuthDivider label="or continue with email" />
             </div>
           )}
           <LoginForm next={next} initialError={initialError} />

@@ -19,6 +19,7 @@
 .nav-legal{display:flex;flex-wrap:wrap;gap:0 4px;padding:0 2px}
 .nav-legal a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-size:13px;font-weight:500;color:var(--tx2);transition:color .15s}
 .nav-legal a:hover{color:var(--tx)}
+.nav-legal a[aria-current]{color:var(--acc)}
 .tip{padding:0 6px;color:var(--tx2);font-size:13px}
 .shell kbd{font:inherit;font-size:12px;padding:0 7px;border:1px solid var(--line);color:var(--tx2)}
 
@@ -203,6 +204,7 @@
 .me-legal{display:flex;flex-wrap:wrap;gap:0 14px;padding-top:10px;border-top:1px solid var(--line)}
 .me-legal a{display:inline-flex;align-items:center;min-height:44px;font-size:13px;color:var(--tx2);transition:color .15s}
 .me-legal a:hover{color:var(--tx)}
+.me-legal a[aria-current]{color:var(--acc)}
 .scrim{position:fixed;inset:0;z-index:20;background:#000a}
 
 /* content-width layout: quick start stacks below the Day Up card when the content area is narrow */
